@@ -1,0 +1,30 @@
+{
+  "name": "unified-test-framework",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One test framework for Web (Playwright), API (Playwright request) and Mobile (Mobilewright)",
+  "scripts": {
+    "test": "playwright test -c playwright.config.ts",
+    "test:web": "playwright test -c playwright.config.ts --project=web",
+    "test:api": "playwright test -c playwright.config.ts --project=api",
+    "test:mobile": "playwright test -c playwright.mobile.config.ts",
+    "test:mobile:android": "playwright test -c playwright.mobile.config.ts --project=mobile-android",
+    "test:mobile:ios": "playwright test -c playwright.mobile.config.ts --project=mobile-ios",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@mobilewright/test": "^1.3.0",
+    "@playwright/test": "^1.66.1",
+    "dotenv": "^18.0.10",
+    "mobilewright": "^1.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
