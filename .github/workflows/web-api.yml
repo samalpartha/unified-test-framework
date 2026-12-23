@@ -6,13 +6,16 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      apk_url:
-        description: 'Direct URL to an Android debug APK to test (mobile job)'
-        required: false
-      bundle_id:
-        description: 'Android package name of the app in the APK'
-        required: false
-        default: 'com.example.myapp'
+      run_android:
+        description: 'Run the Android emulator job (F-Droid Basic, public APK)'
+        type: boolean
+        default: false
+
+env:
+  # F-Droid Basic 2.0.3 (org.fdroid.basic), pinned. SHA-256 is checked before install.
+  FDROID_APK_URL: https://f-droid.org/repo/org.fdroid.basic_2000053.apk
+  FDROID_APK_SHA256: 59c65a93d5ac09256e7cbfbe268676367ad7c5d65acc9255ac1c53f7bdb0ce2d
+  FDROID_BUNDLE_ID: org.fdroid.basic
 
 jobs:
   test:
@@ -46,8 +49,8 @@ jobs:
           retention-days: 7
 
   android:
-    # Manual only: needs an APK URL, and an emulator takes several minutes to boot.
-    if: github.event_name == 'workflow_dispatch' && inputs.apk_url != ''
+    # Manual only: start it from Actions with run_android ticked.
+    if: github.event_name == 'workflow_dispatch' && inputs.run_android
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -60,8 +63,10 @@ jobs:
 
       - run: npm ci
 
-      - name: Download APK
-        run: curl -fL "${{ inputs.apk_url }}" -o app.apk
+      - name: Download and verify F-Droid Basic APK
+        run: |
+          curl -fL "$FDROID_APK_URL" -o app.apk
+          echo "$FDROID_APK_SHA256  app.apk" | sha256sum -c -
 
       - name: Enable KVM
         run: |
@@ -69,7 +74,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run Android tests on an emulator
+      - name: Run Android test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -77,9 +82,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: |
-            export ANDROID_APK_PATH="$GITHUB_WORKSPACE/app.apk"
-            export ANDROID_BUNDLE_ID="${{ inputs.bundle_id }}"
+            npx playwright install --with-deps chromium >/dev/null 2>&1 || true
+            adb install -r "$GITHUB_WORKSPACE/app.apk"
+            export ANDROID_BUNDLE_ID="$FDROID_BUNDLE_ID"
             export ANDROID_DEVICE_ID=emulator-5554
+            export ADB_PATH="$(command -v adb)"
             npm run test:mobile:android
 
       - name: Upload Mobilewright report
