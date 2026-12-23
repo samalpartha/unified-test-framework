@@ -1,3 +1,5 @@
+[![Tests](https://github.com/samalpartha/unified-test-framework/actions/workflows/web-api.yml/badge.svg)](https://github.com/samalpartha/unified-test-framework/actions/workflows/web-api.yml)
+
 # Unified Test Framework
 
 One repo, one runner, for **web**, **API** and **mobile** tests. Playwright handles web and API.
@@ -94,6 +96,10 @@ The iOS path needs macOS with Xcode and has not been run from this repo yet.
 
 `.github/workflows/web-api.yml` runs the typecheck and the web and API tests on every push and pull
 request, on Ubuntu, with no device. It uploads the Playwright report as an artifact.
+
+The Android job is manual only (Actions, Tests, Run workflow). Give it a direct URL to a debug APK and
+the app's package name. It starts an API 34 emulator and runs `npm run test:mobile:android`. It has
+not been run yet, so treat it as a starting point.
 
 ## Project layout
 
