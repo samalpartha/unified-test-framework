@@ -116,3 +116,19 @@ mobilewright.config.ts         Mobilewright device defaults
 
 - Web and API: 5 of 5 tests pass locally (Windows, Node 24). The typecheck passes.
 - Mobile: the Android path ran against an emulator in a separate check. iOS has not been run.
+
+## Contributing
+
+Issues and pull requests are welcome. Before you start a larger change, open an issue to talk
+it through.
+
+- Run `npm run typecheck` and `npm test` before you open a pull request. Web and API tests
+  need no device.
+- Keep one concern per pull request, and use a short descriptive title.
+- Mobile tests need a device. Say in the pull request which device and OS you ran them on.
+- New example specs should use public demo sites, so anyone can run them without an account.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
