@@ -13,6 +13,12 @@ One repo, one runner, for **web**, **API** and **mobile** tests. Playwright hand
 Web and API share one Playwright runner, reporter and artifacts. Mobile is a separate config,
 because it needs a booted simulator, emulator or connected device.
 
+## Who this is for
+
+- **Playwright teams** that also need API checks and want them in the same runner, reporter and CI job.
+- **Mobilewright users** who want iOS and Android tests next to their web suite, without a second toolchain.
+- **QA engineers** who need one repo that covers web, API and mobile, with a clear split between what runs everywhere and what needs a device.
+
 ## Demo
 
 The web tests drive the TodoMVC demo app. Adding and completing an item:
