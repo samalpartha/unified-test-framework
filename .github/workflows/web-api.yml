@@ -1,10 +1,18 @@
-name: Web and API tests
+name: Tests
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'Direct URL to an Android debug APK to test (mobile job)'
+        required: false
+      bundle_id:
+        description: 'Android package name of the app in the APK'
+        required: false
+        default: 'com.example.myapp'
 
 jobs:
   test:
@@ -35,4 +43,51 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 7
+
+  android:
+    # Manual only: needs an APK URL, and an emulator takes several minutes to boot.
+    if: github.event_name == 'workflow_dispatch' && inputs.apk_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Download APK
+        run: curl -fL "${{ inputs.apk_url }}" -o app.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Android tests on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            export ANDROID_APK_PATH="$GITHUB_WORKSPACE/app.apk"
+            export ANDROID_BUNDLE_ID="${{ inputs.bundle_id }}"
+            export ANDROID_DEVICE_ID=emulator-5554
+            npm run test:mobile:android
+
+      - name: Upload Mobilewright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-report
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7
