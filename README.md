@@ -19,6 +19,18 @@ because it needs a booted simulator, emulator or connected device.
 - **Mobilewright users** who want iOS and Android tests next to their web suite, without a second toolchain.
 - **QA engineers** who need one repo that covers web, API and mobile, with a clear split between what runs everywhere and what needs a device.
 
+## Comparison
+
+How this repo is set up, compared with running Playwright and Mobilewright in two separate projects:
+
+| | Separate projects | This repo |
+|---|---|---|
+| Web and API runner | Two tools or two configs to keep in step | One Playwright config, one reporter, one set of artifacts |
+| Mobile tests | Their own project and CI setup | Own config, kept out of the default `npm test` run |
+| CI without a device | Depends on each project’s setup | Web and API run on a plain Ubuntu runner, no device needed |
+| Shared test style | Different `expect` and fixtures per tool | Mobile uses Mobilewright’s `test` and `expect` from `@mobilewright/test` |
+| Secrets | Each project manages its own | One `.env`, loaded once in `src/config/env.ts` |
+
 ## Demo
 
 The web tests drive the TodoMVC demo app. Adding and completing an item:
