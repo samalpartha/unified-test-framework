@@ -18,6 +18,8 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile-android',
+      // One retry for emulator faults (the UI dump can be killed). The first attempt still shows in the report.
+      retries: 1,
       use: {
         platform: 'android',
         bundleId: env.mobile.androidBundleId,
