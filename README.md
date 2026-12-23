@@ -13,6 +13,14 @@ One repo, one runner, for **web**, **API** and **mobile** tests. Playwright hand
 Web and API share one Playwright runner, reporter and artifacts. Mobile is a separate config,
 because it needs a booted simulator, emulator or connected device.
 
+## Demo
+
+The web tests drive the TodoMVC demo app. Adding and completing an item:
+
+| Add a todo | Complete a todo |
+|---|---|
+| ![Adding "Buy milk" to TodoMVC](docs/demo/add-todo.png) | !["Buy milk" completed, 1 item left](docs/demo/complete-todo.png) |
+
 ## Why this layout
 
 - **One reporter and one set of artifacts** for web and API, so CI reads the same way for both.
