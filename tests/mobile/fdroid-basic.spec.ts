@@ -57,6 +57,21 @@ test.beforeAll(() => {
 
 // The launcher can show a "System UI isn't responding" dialog during a slow first start on CI. It
 // covers the app, so dismiss it by its Wait button id (android:id/aerr_wait) before reading the tabs.
+// The emulator's UI service can be killed mid-dump ("uiautomator dump" exit 137). That is a device
+// fault, not an app failure, so retry only that error. Any other error, and real assertion failures,
+// are thrown straight away.
+async function readTreeWithRetry(screen: { viewTree(): Promise<any[]> }, attempts = 4): Promise<any[]> {
+  for (let i = 1; ; i++) {
+    try {
+      return await screen.viewTree();
+    } catch (err) {
+      const isDumpFault = /uiautomator dump|failed to dump UI/i.test(String(err));
+      if (!isDumpFault || i >= attempts) throw err;
+      await new Promise((r) => setTimeout(r, 2000 * i));
+    }
+  }
+}
+
 // Captions vary by language, so the id is used, not the text.
 async function dismissAnrIfShown(screen: { viewTree(): Promise<any[]>; tap(x: number, y: number): Promise<void> }) {
   const find = (nodes: any[]): any => {
@@ -67,7 +82,7 @@ async function dismissAnrIfShown(screen: { viewTree(): Promise<any[]>; tap(x: nu
     }
     return undefined;
   };
-  const wait = find(await screen.viewTree());
+  const wait = find(await readTreeWithRetry(screen));
   if (!wait) return false;
   const { x, y, width, height } = wait.bounds;
   await screen.tap(Math.round(x + width / 2), Math.round(y + height / 2));
