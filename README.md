@@ -119,8 +119,8 @@ mobilewright.config.ts         Mobilewright device defaults
 
 ## Contributing
 
-Issues and pull requests are welcome. Before you start a larger change, open an issue to talk
-it through.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks
+and pull request rules.
 
 - Run `npm run typecheck` and `npm test` before you open a pull request. Web and API tests
   need no device.
