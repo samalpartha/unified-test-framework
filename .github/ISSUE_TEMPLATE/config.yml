@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup and usage questions
+    url: https://github.com/samalpartha/unified-test-framework#quick-start-web-and-api
+    about: Read the quick start and scripts in the README first.
+  - name: Mobilewright documentation
+    url: https://github.com/mobile-next/mobilewright
+    about: For questions about the Mobilewright tool itself, such as device setup or its API.
