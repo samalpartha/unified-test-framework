@@ -17,6 +17,9 @@ because it needs a booted simulator, emulator or connected device.
 
 The web tests drive the TodoMVC demo app. Adding and completing an item:
 
+![Adding and completing a todo in TodoMVC](docs/demo/demo.gif)
+
+
 | Add a todo | Complete a todo |
 |---|---|
 | ![Adding "Buy milk" to TodoMVC](docs/demo/add-todo.png) | !["Buy milk" completed, 1 item left](docs/demo/complete-todo.png) |
