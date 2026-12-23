@@ -89,7 +89,22 @@ async function dismissAnrIfShown(screen: { viewTree(): Promise<any[]>; tap(x: nu
   return true;
 }
 
-test('launches and shows the main tabs', async ({ device, screen }) => {
+// Device-level check: no UI dump needed. It reads the foreground window and the process from adb,
+// so it does not depend on the emulator's UI service, which is intermittently killed on CI.
+test('starts the app and keeps it in the foreground', async ({ device }) => {
+  await device.launchApp(BUNDLE_ID);
+  let focused = false;
+  for (let i = 0; i < 60 && !focused; i++) {
+    focused = focus().includes(`${BUNDLE_ID}/`);
+    if (!focused) execFileSync(process.platform === 'win32' ? 'ping' : 'sleep', process.platform === 'win32' ? ['-n', '2', '127.0.0.1'] : ['1'], { stdio: 'ignore' });
+  }
+  expect(focused, `foreground window: ${focus()}`).toBe(true);
+  expect(adb(['shell', 'ps', '-A']).includes(BUNDLE_ID), 'app process is running').toBe(true);
+});
+
+// UI check: reads the screen text. This depends on the emulator's UI dump, so it can fail for
+// reasons outside the app. Run it where the dump works.
+test('shows the main tabs', async ({ device, screen }) => {
   await device.launchApp(BUNDLE_ID);
   // The app fetches its catalogue on start. Wait for that to finish before reading the tabs.
   await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({ timeout: 90_000 });
