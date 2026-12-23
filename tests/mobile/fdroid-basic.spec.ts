@@ -55,8 +55,30 @@ test.beforeAll(() => {
   adb(["shell", "am", "force-stop", BUNDLE_ID]);
 });
 
+// The launcher can show a "System UI isn't responding" dialog during a slow first start on CI. It
+// covers the app, so dismiss it by its Wait button id (android:id/aerr_wait) before reading the tabs.
+// Captions vary by language, so the id is used, not the text.
+async function dismissAnrIfShown(screen: { viewTree(): Promise<any[]>; tap(x: number, y: number): Promise<void> }) {
+  const find = (nodes: any[]): any => {
+    for (const n of nodes) {
+      if (n.identifier === 'android:id/aerr_wait' || n.resourceId?.endsWith('aerr_wait')) return n;
+      const hit = find(n.children ?? []);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
+  const wait = find(await screen.viewTree());
+  if (!wait) return false;
+  const { x, y, width, height } = wait.bounds;
+  await screen.tap(Math.round(x + width / 2), Math.round(y + height / 2));
+  return true;
+}
+
 test('launches and shows the main tabs', async ({ device, screen }) => {
   await device.launchApp(BUNDLE_ID);
+  // The app fetches its catalogue on start. Wait for that to finish before reading the tabs.
+  await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({ timeout: 90_000 });
+  await dismissAnrIfShown(screen);
   await expect(screen.getByText('F-Droid Basic')).toBeVisible();
   await expect(screen.getByText('Discover')).toBeVisible();
   await expect(screen.getByText('Search')).toBeVisible();
