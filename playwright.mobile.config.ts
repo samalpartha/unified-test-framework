@@ -1,20 +1,20 @@
-import { defineConfig } from '@playwright/test';
-import type { MobilewrightUseOptions } from 'mobilewright';
+import { defineConfig } from 'mobilewright';
 import { env } from './src/config/env';
 
 /**
- * Mobile runner. Uses Playwright's runner with Mobilewright's fixtures (screen, device, expect).
- * Needs a booted simulator/emulator or a connected device; run `npx mobilewright doctor` first.
+ * Mobile runner. Uses Mobilewright's defineConfig, which starts the device coordinator the fixtures need.
+ * Run with `npm run test:mobile:android`. Needs a booted emulator or a connected device; run
+ * `npx mobilewright doctor` first.
  */
-export default defineConfig<MobilewrightUseOptions & { bundleId?: string; installApps?: string }>({
+export default defineConfig({
   testDir: './tests/mobile',
+  // Templates for your own app (tests/mobile-template) are not run here.
   fullyParallel: false,
   workers: 1,
   retries: 0,
   timeout: 120_000,
   forbidOnly: !!process.env.CI,
   reporter: [['list'], ['html', { open: 'never' }]],
-  metadata: { environment: env.environment },
   projects: [
     {
       name: 'mobile-android',
