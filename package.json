@@ -8,9 +8,9 @@
     "test": "playwright test -c playwright.config.ts",
     "test:web": "playwright test -c playwright.config.ts --project=web",
     "test:api": "playwright test -c playwright.config.ts --project=api",
-    "test:mobile": "playwright test -c playwright.mobile.config.ts",
-    "test:mobile:android": "playwright test -c playwright.mobile.config.ts --project=mobile-android",
-    "test:mobile:ios": "playwright test -c playwright.mobile.config.ts --project=mobile-ios",
+    "test:mobile": "mobilewright test -c playwright.mobile.config.ts",
+    "test:mobile:android": "mobilewright test -c playwright.mobile.config.ts --project=mobile-android",
+    "test:mobile:ios": "mobilewright test -c playwright.mobile.config.ts --project=mobile-ios",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report"
   },
