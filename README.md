@@ -121,7 +121,7 @@ mobilewright.config.ts         Mobilewright device defaults
 ## Status
 
 - Web and API: 5 of 5 tests pass locally (Windows, Node 24). The typecheck passes.
-- Mobile: the F-Droid Basic test passes on an Android 14 emulator, locally and in the manual CI job. iOS has not been run.
+- Mobile: the F-Droid Basic test passes in the manual Android CI job (Android 14 emulator). The emulator's UI service sometimes fails mid-run, so the mobile project retries once; the first attempt still shows in the report. iOS has not been run.
 
 ## Contributing
 
