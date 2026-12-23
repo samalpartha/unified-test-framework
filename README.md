@@ -1,73 +1,89 @@
 # Unified Test Framework
 
-One repository for **Web**, **API** and **Mobile** automation:
+One repo, one runner, for **web**, **API** and **mobile** tests. Playwright handles web and API.
+[Mobilewright](https://github.com/mobile-next/mobilewright) handles iOS and Android, using the same
+`test` and `expect` style.
 
-| Layer  | Tool                         | Config                      | Runs via                  |
-|--------|------------------------------|-----------------------------|---------------------------|
-| Web    | Playwright (Chromium)        | `playwright.config.ts`      | `npm run test:web`        |
-| API    | Playwright `request` + `ApiClient` | `playwright.config.ts` | `npm run test:api`        |
-| Mobile | Mobilewright (iOS / Android) | `playwright.mobile.config.ts` + `mobilewright.config.ts` | `npm run test:mobile` |
+| Layer  | Tool                                 | Config                                                  | Command               |
+|--------|--------------------------------------|---------------------------------------------------------|-----------------------|
+| Web    | Playwright (Chromium)                | `playwright.config.ts`                                  | `npm run test:web`    |
+| API    | Playwright `request` + `ApiClient`   | `playwright.config.ts`                                  | `npm run test:api`    |
+| Mobile | Mobilewright (iOS and Android)       | `playwright.mobile.config.ts`, `mobilewright.config.ts` | `npm run test:mobile` |
 
-Web and API share one Playwright runner, reporter and artifacts. Mobile uses the same runner
-with Mobilewright's `screen`, `device` and `expect` fixtures, in a separate config because it
-needs a booted simulator, emulator or connected device.
+Web and API share one Playwright runner, reporter and artifacts. Mobile is a separate config,
+because it needs a booted simulator, emulator or connected device.
 
-## Setup
+## Why this layout
+
+- **One reporter and one set of artifacts** for web and API, so CI reads the same way for both.
+- **Mobile stays out of the default run.** `npm test` never needs a device, so a laptop or a CI
+  runner without one still passes.
+- **Each layer has a fixture.** Web gets a page object (`todoPage`), API gets a client (`api`),
+  mobile gets `screen` and `device` from `@mobilewright/test`.
+
+## Quick start (web and API)
+
+Needs Node.js 22.12 or newer.
 
 ```bash
 npm install
-npx playwright install chromium      # web tests
-cp .env.example .env                  # then fill in your targets
+npx playwright install chromium
+cp .env.example .env
+npm test
 ```
 
-Node.js 22.12 or newer is required.
+The web and API tests run against public demo sites by default (TodoMVC and JSONPlaceholder),
+so no account or secret is needed.
 
-For mobile, check the device toolchain first:
+## Mobile (optional)
+
+Mobile tests need a booted device. Check the toolchain first:
 
 ```bash
 npx mobilewright doctor
 npx mobilewright devices
+npm run test:mobile:android    # or test:mobile:ios on a Mac
 ```
 
-## Run
+Set `ANDROID_BUNDLE_ID`, `ANDROID_DEVICE_ID`, `IOS_BUNDLE_ID` and `IOS_DEVICE_NAME` in `.env` for
+your app. The example spec in `tests/mobile/` reads `MOBILE_USER` and `MOBILE_PASSWORD`, and its
+selectors (`Email`, `Password`) are placeholders you should change for your screens.
+The iOS path needs macOS with Xcode and has not been run from this repo yet.
 
-```bash
-npm test                 # web + api
-npm run test:web
-npm run test:api
-npm run test:mobile      # android + ios projects
-npm run test:mobile:android
-npm run report           # open the Playwright HTML report
-```
+## Scripts
 
-## Layout
+| Command               | What it does                    |
+|-----------------------|---------------------------------|
+| `npm test`            | Web and API tests               |
+| `npm run test:web`    | Web tests only                  |
+| `npm run test:api`    | API tests only                  |
+| `npm run test:mobile` | Mobile tests, Android and iOS   |
+| `npm run typecheck`   | TypeScript check, no emit       |
+| `npm run report`      | Open the Playwright HTML report |
+
+## CI
+
+`.github/workflows/web-api.yml` runs the typecheck and the web and API tests on every push and pull
+request, on Ubuntu, with no device. It uploads the Playwright report as an artifact.
+
+## Project layout
 
 ```
 src/
-  config/env.ts          all targets read from .env in one place
-  api/client.ts          ApiClient: JSON, bearer auth, expectOk() for status checks
-  fixtures/web-api.ts    shared `test` with `api` and `todoPage` fixtures
-  web/base-page.ts       page-object base class
-  web/todo-page.ts       example page object
+  api/client.ts                API client with expectOk()
+  config/env.ts                reads .env once, shared by configs and tests
+  fixtures/web-api.ts          api and todoPage fixtures
+  web/                         page objects
 tests/
-  web/                   Playwright browser specs
-  api/                   API specs (no browser)
-  mobile/                Mobilewright specs (screen fixture, tap/fill, getByRole/getByLabel)
-playwright.config.ts     web + api projects
-playwright.mobile.config.ts  android + ios projects
-mobilewright.config.ts   default device settings for Mobilewright fixtures
+  web/                         TodoMVC specs
+  api/                         JSONPlaceholder specs
+  mobile/                      Mobilewright specs (need a device)
+playwright.config.ts           web and API
+playwright.mobile.config.ts    mobile projects
+mobilewright.config.ts         Mobilewright device defaults
 ```
 
-## Adding tests
+## Status
 
-- **Web:** add a page object under `src/web/`, then use it from a spec in `tests/web/` through the shared `test`.
-- **API:** import the shared `test` in `tests/api/` and call `api.expectOk(api.get(...))`.
-- **Mobile:** import `test` and `expect` from `@mobilewright/test` in `tests/mobile/`.
-  Set `ANDROID_BUNDLE_ID` / `IOS_BUNDLE_ID` and, to install a build first, `ANDROID_APK_PATH` / `IOS_IPA_PATH`.
-
-## Notes
-
-- `expect` differs by suite. Web and API use Playwright's `expect`. Mobile uses Mobilewright's `expect`,
-  which is a separate implementation. Each spec imports the one for its suite.
-- Web and API specs never start a device: Mobilewright's `device` fixture is not auto-started.
-- Mobilewright's `expect` is imported only in mobile specs, so the web and API projects never load it.
+- Web and API: 5 of 5 tests pass locally (Windows, Node 24). The typecheck passes.
+- Mobile: the Android path ran against an emulator in a separate check. iOS has not been run.
