@@ -121,7 +121,7 @@ mobilewright.config.ts         Mobilewright device defaults
 ## Status
 
 - Web and API: 5 of 5 tests pass locally (Windows, Node 24). The typecheck passes.
-- Mobile: the F-Droid Basic test is not yet stable. In the manual Android CI job (Android 14 emulator) it passed in 3 of 5 runs. The last run failed on both attempts with the emulator's UI dump being killed, so the test never reached its tab checks. The mobile project retries once, but that does not cover every failing call. iOS has not been run.
+- Mobile: the F-Droid Basic suite has two tests. "starts the app and keeps it in the foreground" uses only adb, and passed 4 of 4 local runs. "shows the main tabs" reads the screen through the emulator's UI dump. That dump is intermittently killed on the Android 14 emulator, so this test passed 3 of 5 local runs and 3 of 5 manual CI runs before the split. The mobile project retries once. iOS has not been run.
 
 ## Contributing
 
