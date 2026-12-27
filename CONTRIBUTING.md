@@ -51,3 +51,9 @@ need a booted simulator, emulator or connected device.
 
 By contributing, you agree that your contribution is released under the MIT License in
 [LICENSE](LICENSE).
+
+Enterprise contributions must add a stable catalog ID and requirement, an independent
+assertion or negative control, and a reproducible command. Use only synthetic data.
+Do not claim coverage from generated plans or skipped cases. Run
+`npm run test:enterprise:coverage` and `npm run quality:package-smoke` for core changes.
+Infrastructure changes require the real Compose integration job.
