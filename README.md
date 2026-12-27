@@ -100,3 +100,14 @@ Part of the accessibility oracle is inspired by [axe-core issue #5651](https://g
 ## Contributing
 
 [Contribution guide](CONTRIBUTING.md). New features need observable tests and reviewed specifications. Use approved test targets and keep failures, skipped device runs and evidence intact. MIT, see [LICENSE](LICENSE).
+
+### Code coverage, automation coverage and acceptance
+
+- `npm run test:coverage`: unit + owned Web/API tests with separate Node and Chromium code coverage, per-file thresholds, HTML/LCOV/JSON, and Allure gate evidence.
+- `npm run coverage:automation -- web api`: observed scenario/requirement and technique coverage; missing, skipped or flaky cases do not earn credit.
+- `npm run test:ab`, `npm run test:uat`, `npm run test:integration`, `npm run test:unit`: independent test suites.
+- See [Coverage and gates](docs/COVERAGE.md) and [UAT checklist](docs/UAT.md) for precise scope and limitations.
+
+### Synthetic healthcare payer mock
+
+`npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md).

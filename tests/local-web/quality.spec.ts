@@ -86,3 +86,39 @@ test('contenteditable accessibility regression diagnostic from axe-core focus is
   await page.locator('#regionEditor').focus();await expect(page.locator('#regionEditor')).toBeFocused();
   expect(await page.locator('#region').evaluate(e=>e.scrollHeight>e.clientHeight)).toBe(true);
 });
+
+for(const variant of ['A','B'])test('experiment variant '+variant+' meets task acceptance criteria',{tag:['@ab','@uat','@integration','@regression']},async({page,request,session:uniqueSession})=>{
+  let session='';
+  for(let i=0;i<50;i++){
+    const candidate=uniqueSession+'-'+i;
+    const r=await request.get('/api/experiment',{headers:{'X-Test-Session':candidate}});
+    expect(r.status()).toBe(200);
+    if((await r.json()).variant===variant){session=candidate;break;}
+  }
+  expect(session).not.toBe('');
+  await page.goto('/?session='+session+'&experiment=1');
+  await expect(page.locator('body')).toHaveAttribute('data-variant',variant);
+  await page.getByRole('textbox',{name:'Task title'}).fill('Accepted task');
+  await page.getByRole('button',{name:variant==='A'?'Add task':'Create task'}).click();
+  await expect(page.getByTestId('task')).toContainText('Accepted task');
+  await page.reload();await expect(page.locator('body')).toHaveAttribute('data-variant',variant);
+  await page.getByRole('button',{name:'Complete Accepted task'}).click();
+  await expect(page.getByTestId('task')).toContainText('completed');
+  await page.getByRole('button',{name:'Delete Accepted task'}).click();
+  await expect(page.getByTestId('task')).toHaveCount(0);
+});
+test('recover when completion and deletion requests fail',{tag:['@resilience','@regression','@integration']},async({page,session})=>{
+  await page.goto('/?session='+session);
+  await page.getByRole('textbox',{name:'Task title'}).fill('Recover mutation');
+  await page.getByRole('button',{name:'Add task'}).click();
+  await expect(page.getByTestId('task')).toContainText('active');
+  await page.route('**/api/todos/*',r=>r.abort('failed'));
+  await page.getByRole('button',{name:'Complete Recover mutation'}).click();
+  await expect(page.getByRole('status')).toContainText(/failed|fetch|network/i);
+  await expect(page.getByTestId('task')).toContainText('active');
+  await page.getByRole('button',{name:'Delete Recover mutation'}).click();
+  await expect(page.getByTestId('task')).toHaveCount(1);
+  await page.unroute('**/api/todos/*');
+  await page.getByRole('button',{name:'Delete Recover mutation'}).click();
+  await expect(page.getByTestId('task')).toHaveCount(0);
+});

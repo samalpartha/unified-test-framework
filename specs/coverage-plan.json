@@ -1,0 +1,49 @@
+{
+  "web": {
+    "@smoke": 1,
+    "@bvt": 3,
+    "@regression": 10,
+    "@accessibility": 4,
+    "@boundary": 4,
+    "@state": 1,
+    "@security": 1,
+    "@resilience": 1,
+    "@exploratory": 1,
+    "@adhoc": 1,
+    "@integration": 1,
+    "@responsive": 1,
+    "@ab": 2,
+    "@uat": 1
+  },
+  "api": {
+    "@smoke": 2,
+    "@bvt": 2,
+    "@regression": 25,
+    "@contract": 1,
+    "@boundary": 6,
+    "@partition": 6,
+    "@state": 5,
+    "@orthogonal": 9,
+    "@pairwise": 1,
+    "@decision": 1,
+    "@security": 2,
+    "@concurrency": 1,
+    "@exploratory": 1,
+    "@adhoc": 1,
+    "@negative": 1,
+    "@ab": 1,
+    "@uat": 1,
+    "@integration": 1,
+    "@healthcare": 9,
+    "@test-data": 1
+  },
+  "mobile-android": {
+    "@smoke": 2,
+    "@bvt": 2,
+    "@regression": 4,
+    "@accessibility": 3,
+    "@exploratory": 1,
+    "@state": 1,
+    "@uat": 1
+  }
+}

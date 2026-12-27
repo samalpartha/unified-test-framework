@@ -34,7 +34,14 @@
     "report:clean": "node scripts/clean-reports.mjs",
     "report:allure": "node scripts/allure-report.mjs",
     "report:open": "allure open allure-report",
-    "test:performance": "node scripts/performance.mjs"
+    "test:performance": "node scripts/performance.mjs",
+    "test:coverage": "node scripts/coverage.mjs",
+    "coverage:automation": "node --experimental-strip-types scripts/automation-coverage.mjs",
+    "test:uat": "npm test -- --grep @uat",
+    "test:ab": "npm test -- --grep @ab",
+    "test:integration": "npm test -- --grep @integration",
+    "test:supply-chain": "node scripts/supply-chain.mjs",
+    "test:healthcare": "npm test -- --grep @healthcare"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -52,7 +59,12 @@
     "ajv": "^8.21.0",
     "allure-commandline": "^2.46.2",
     "allure-playwright": "^3.16.0",
+    "c8": "^12.0.0",
+    "istanbul-lib-coverage": "^3.2.2",
+    "istanbul-lib-report": "^3.0.1",
+    "istanbul-reports": "^3.2.0",
     "typescript": "^7.1.2",
+    "v8-to-istanbul": "^9.3.0",
     "yaml": "^2.9.1"
   }
 }

@@ -6,10 +6,10 @@ const browser=process.env.BROWSER_EXECUTABLE ? {launchOptions:{executablePath:pr
 export default defineConfig({
   testDir:'./tests',fullyParallel:true,forbidOnly:!!process.env.CI,retries:process.env.CI?1:0,
   failOnFlakyTests:!!process.env.CI,workers:process.env.CI?2:2,
-  reporter:[['list'],['html',{open:'never'}],['allure-playwright',{resultsDir:process.env.ALLURE_RESULTS_DIR||'allure-results/web-api',detail:true}]],
+  reporter:[['./src/reporters/execution.ts'],['list'],['html',{open:'never'}],['allure-playwright',{resultsDir:process.env.ALLURE_RESULTS_DIR||'allure-results/web-api',detail:true}]],
   use:{trace:'retain-on-failure',screenshot:'only-on-failure'},
   metadata:{environment:env.environment},
-  webServer:{command:'node demo/server.mjs',url:local+'/health',reuseExistingServer:false,timeout:20000},
+  webServer:{command:'node demo/server.mjs',url:local+'/health',reuseExistingServer:false,timeout:20000,gracefulShutdown:{signal:'SIGTERM',timeout:5000}},
   projects:[
     {name:'web',testDir:'./tests/local-web',use:{...devices['Desktop Chrome'],baseURL:local,...browser}},
     {name:'api',testDir:'./tests/local-api',use:{baseURL:local}},

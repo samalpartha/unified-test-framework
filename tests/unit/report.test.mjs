@@ -11,3 +11,10 @@ test('Allure converter records failure status and raw evidence',()=>{
   assert.equal(result.status,'failed');assert.equal(result.statusDetails.message,'threshold exceeded');assert.equal(JSON.parse(readFileSync(join(dir,result.attachments[0].source),'utf8')).score,50);
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+test('Allure converter records clean success without optional details',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'unified-result-'));
+ try{writeResult(dir,{name:'success gate',status:'passed',started:Date.now(),tag:'coverage'});
+  const result=JSON.parse(readFileSync(join(dir,readdirSync(dir).find(x=>x.endsWith('-result.json'))),'utf8'));
+  assert.equal(result.status,'passed');assert.deepEqual(result.attachments,[]);assert.equal(result.statusDetails,undefined);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

@@ -1,5 +1,6 @@
 import { test, expect } from '@mobilewright/test';
 import { execFileSync } from 'node:child_process';
+import { performance } from 'node:perf_hooks';
 import { loadSpecs } from '../../src/sdd/spec';
 
 const BUNDLE_ID = 'org.fdroid.basic';
@@ -56,40 +57,36 @@ test.beforeAll(() => {
   adb(["shell", "am", "force-stop", BUNDLE_ID]);
 });
 
-// The launcher can show a "System UI isn't responding" dialog during a slow first start on CI. It
-// covers the app, so dismiss it by its Wait button id (android:id/aerr_wait) before reading the tabs.
-// The emulator's UI service can be killed mid-dump ("uiautomator dump" exit 137). That is a device
-// fault, not an app failure, so retry only that error. Any other error, and real assertion failures,
-// are thrown straight away.
-async function readTreeWithRetry(screen: { viewTree(): Promise<any[]> }, attempts = 4): Promise<any[]> {
-  for (let i = 1; ; i++) {
-    try {
-      return await screen.viewTree();
-    } catch (err) {
-      const isDumpFault = /uiautomator dump|failed to dump UI/i.test(String(err));
-      if (!isDumpFault || i >= attempts) throw err;
-      await new Promise((r) => setTimeout(r, 2000 * i));
+// UIAutomator can be killed by a resource-starved emulator. Capture one coherent snapshot
+// per attempt, retry bounded infrastructure faults only, and never mark missing tabs as passing.
+type UiNode = {identifier?:string;resourceId?:string;label?:string;text?:string;value?:string;isVisible?:boolean;bounds:{x:number;y:number;width:number;height:number};children?:UiNode[]};
+const flatten=(nodes:UiNode[]):UiNode[]=>nodes.flatMap(n=>[n,...flatten(n.children??[])]);
+const named=(nodes:UiNode[],label:string)=>nodes.some(n=>n.isVisible!==false&&[n.label,n.text,n.value].includes(label));
+const mainLabels=['Discover','Search','My apps'];
+async function navigationTree(screen:{viewTree():Promise<UiNode[]>;tap(x:number,y:number):Promise<void>}, labels=mainLabels):Promise<UiNode[]>{
+  const deadline=performance.now()+90000;let last='no snapshot';let attempts=0;
+  while(performance.now()<deadline && attempts++<6){
+    let tree:UiNode[];
+    try{tree=flatten(await screen.viewTree());}
+    catch(error){
+      if(!/uiautomator dump|failed to dump UI/i.test(String(error)))throw error;
+      last=String(error);console.warn('Mobile UI infrastructure attempt '+attempts+': '+last.slice(0,500));
+      await new Promise(r=>setTimeout(r,Math.min(2000*attempts,5000)));continue;
     }
+    const wait=tree.find(n=>n.identifier==='android:id/aerr_wait'||n.resourceId?.endsWith('aerr_wait'));
+    if(wait){const {x,y,width,height}=wait.bounds;await screen.tap(Math.round(x+width/2),Math.round(y+height/2));last='ANR Wait dismissed';}
+    else if(labels.every(label=>named(tree,label)))return tree;
+    else last='missing labels: '+labels.filter(label=>!named(tree,label)).join(', ');
+    await new Promise(r=>setTimeout(r,1500));
   }
+  throw Error('Navigation not verified after '+attempts+' snapshots: '+last+'; '+focus());
 }
 
-// Captions vary by language, so the id is used, not the text.
-async function dismissAnrIfShown(screen: { viewTree(): Promise<any[]>; tap(x: number, y: number): Promise<void> }) {
-  const find = (nodes: any[]): any => {
-    for (const n of nodes) {
-      if (n.identifier === 'android:id/aerr_wait' || n.resourceId?.endsWith('aerr_wait')) return n;
-      const hit = find(n.children ?? []);
-      if (hit) return hit;
-    }
-    return undefined;
-  };
-  const wait = find(await readTreeWithRetry(screen));
-  if (!wait) return false;
-  const { x, y, width, height } = wait.bounds;
-  await screen.tap(Math.round(x + width / 2), Math.round(y + height / 2));
-  return true;
-}
-
+test.afterEach(async({},info)=>{
+  if(info.status===info.expectedStatus)return;
+  try{await info.attach('android-device-focus',{body:focus(),contentType:'text/plain'});}catch(error){console.warn('Unable to capture focus: '+String(error));}
+  try{await info.attach('android-recent-logcat',{body:adb(['shell','logcat','-d','-t','250']),contentType:'text/plain'});}catch(error){console.warn('Unable to capture logcat: '+String(error));}
+});
 // Device-level check: no UI dump needed. It reads the foreground window and the process from adb,
 // so it does not depend on the emulator's UI service, which is intermittently killed on CI.
 test('starts the app and keeps it in the foreground', {tag:['@smoke','@bvt','@public']}, async ({ device }) => {
@@ -107,37 +104,30 @@ test('starts the app and keeps it in the foreground', {tag:['@smoke','@bvt','@pu
 // reasons outside the app. Run it where the dump works.
 test('shows the main tabs', {tag:['@regression','@public','@accessibility']}, async ({ device, screen }) => {
   await device.launchApp(BUNDLE_ID);
-  // The app fetches its catalogue on start. Wait for that to finish before reading the tabs.
-  await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({ timeout: 90_000 });
-  await dismissAnrIfShown(screen);
-  await expect(screen.getByText('F-Droid Basic')).toBeVisible();
-  await expect(screen.getByText('Discover')).toBeVisible();
-  await expect(screen.getByText('Search')).toBeVisible();
-  await expect(screen.getByText('My apps')).toBeVisible();
+  const labels=['F-Droid Basic',...mainLabels];
+  const tree=await navigationTree(screen,labels);
+  for(const label of labels)expect(named(tree,label),label).toBe(true);
 });
 
 // Executes the same validated specification model as the Web/API adapters.
 for (const scenario of loadSpecs('mobile-android')) {
   test(scenario.id+' '+scenario.title, {tag:[...scenario.tags,'@public'],annotation:{type:'requirement',description:scenario.requirement}},async({device,screen},info)=>{
     await info.attach('specification',{body:JSON.stringify(scenario,null,2),contentType:'application/json'});
+    let tree:UiNode[]=[];
     for(const step of scenario.steps) await test.step(step.action,async()=>{
       if(step.action==='launch'){
         await device.launchApp(BUNDLE_ID);
-        await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({timeout:90000});
-        await dismissAnrIfShown(screen);
+        tree=await navigationTree(screen);
       }else if(step.action==='visible'){
-        await expect(screen.getByText(step.text!)).toBeVisible();
+        expect(named(tree,step.text!),step.text!).toBe(true);
       }else throw Error('Unsupported mobile action '+step.action);
     });
   });
 }
 test('navigation accessibility tree has named visible tabs', {tag:['@accessibility','@regression','@public']}, async({device,screen},info)=>{
   await device.launchApp(BUNDLE_ID);
-  await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({timeout:90000});
-  await dismissAnrIfShown(screen);
-  const tree=await readTreeWithRetry(screen);
-  const flatten=(nodes:any[]):any[]=>nodes.flatMap(n=>[n,...flatten(n.children??[])]);
-  const visible=flatten(tree).filter(n=>n.isVisible!==false);
+  const tree=await navigationTree(screen);
+  const visible=tree.filter(n=>n.isVisible!==false);
   for(const label of ['Discover','Search','My apps']) {
     expect(visible.some(n=>[n.label,n.text,n.value].includes(label)), 'Accessible name/text: '+label).toBe(true);
   }
@@ -145,8 +135,7 @@ test('navigation accessibility tree has named visible tabs', {tag:['@accessibili
 });
 test('search navigation remains responsive and app stays foreground', {tag:['@regression','@exploratory','@public','@state']},async({device,screen})=>{
   await device.launchApp(BUNDLE_ID);
-  await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({timeout:90000});
-  await dismissAnrIfShown(screen);
+  await navigationTree(screen);
   await screen.getByText('Search',{exact:true}).tap();
   expect(focus().includes(BUNDLE_ID)).toBe(true);
   await device.launchApp(BUNDLE_ID);

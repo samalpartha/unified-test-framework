@@ -88,3 +88,32 @@ test('shared API client rejects cross-origin credential leakage',{tag:['@securit
   await expect(client.get('https://example.invalid/')).rejects.toThrow('cross-origin');
   await expect(client.get('//example.invalid/')).rejects.toThrow('cross-origin');
 });
+
+test('experiment assignment is stable and both variants have equivalent API behavior',{tag:['@ab','@integration','@regression']},async({request})=>{
+  const subjects=new Map<string,string>();
+  for(let i=0;i<20&&subjects.size<2;i++){
+    const session='experiment-'+i; const headers={'X-Test-Session':session};
+    const response=await request.get('/api/experiment',{headers});expect(response.status()).toBe(200);
+    const assignment=await response.json(); expect(assignment.experiment).toBe('task-cta-v1');
+    expect(await (await request.get('/api/experiment',{headers})).json()).toEqual(assignment);
+    subjects.set(assignment.variant,session);
+  }
+  expect([...subjects.keys()].sort()).toEqual(['A','B']);
+  for(const session of subjects.values()){
+    const headers={'X-Test-Session':session};
+    const r=await request.post('/api/todos',{headers,data:{title:'variant task'}});expect(r.status()).toBe(201);
+    const {id}=await r.json();expect((await request.patch('/api/todos/'+id,{headers,data:{action:'complete'}})).status()).toBe(200);
+    expect(await (await request.get('/api/todos',{headers})).json()).toEqual([{id,title:'variant task',status:'completed'}]);
+    expect((await request.delete('/api/todos/'+id,{headers})).status()).toBe(200);
+    expect(await (await request.get('/api/todos',{headers})).json()).toEqual([]);
+  }
+});
+test('rejects unsupported methods, routes and oversized requests',{tag:['@security','@negative','@contract','@regression']},async({request,headers})=>{
+  expect((await request.get('/unknown')).status()).toBe(404);
+  expect((await request.get('/api/todos/invalid/path',{headers})).status()).toBe(404);
+  expect((await request.post('/api/experiment',{headers,data:{}})).status()).toBe(405);
+  expect((await request.post('/api/todos',{headers,data:{title:'x'.repeat(9000)}})).status()).toBe(413);
+  const created=await request.post('/api/todos',{headers,data:{title:'method'}});
+  expect(created.status()).toBe(201);
+  expect((await request.put('/api/todos/'+(await created.json()).id,{headers,data:{}})).status()).toBe(405);
+});

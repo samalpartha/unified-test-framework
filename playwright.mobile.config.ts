@@ -15,7 +15,7 @@ export default defineConfig({
   timeout: 120_000,
   forbidOnly: !!process.env.CI,
   failOnFlakyTests: !!process.env.CI,
-  reporter: [['list'], ['html', { open: 'never' }], ['allure-playwright', { resultsDir: process.env.ALLURE_RESULTS_DIR || 'allure-results/mobile', detail: true }]],
+  reporter: [['./src/reporters/execution.ts'], ['list'], ['html', { open: 'never' }], ['allure-playwright', { resultsDir: process.env.ALLURE_RESULTS_DIR || 'allure-results/mobile', detail: true }]],
   projects: [
     {
       name: 'mobile-android',

@@ -1,0 +1,18 @@
+{
+  "$schema":"http://json-schema.org/draft-07/schema#",
+  "$id":"https://unified-test-framework.invalid/synthetic-payer",
+  "definitions":{
+    "id":{"type":"string","pattern":"^TEST-[A-Z]+-[0-9]+(-[0-9]+)?$"},
+    "date":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "seed":{"type":"object","required":["seed"],"additionalProperties":false,"properties":{"seed":{"type":"integer","minimum":0,"maximum":4294967295}}},
+    "member":{"type":"object","required":["id","plan","coverageStart","coverageEnd"],"additionalProperties":false,"properties":{"id":{"$ref":"#/definitions/id"},"plan":{"enum":["TEST-HMO","TEST-PPO"]},"coverageStart":{"$ref":"#/definitions/date"},"coverageEnd":{"$ref":"#/definitions/date"}}},
+    "provider":{"type":"object","required":["id","network"],"additionalProperties":false,"properties":{"id":{"$ref":"#/definitions/id"},"network":{"enum":["in-network","out-of-network"]}}},
+    "fixture":{"type":"object","required":["synthetic","seed","members","providers"],"additionalProperties":false,"properties":{"synthetic":{"const":true},"seed":{"type":"integer","minimum":0,"maximum":4294967295},"members":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/definitions/member"}},"providers":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/definitions/provider"}}}},
+    "eligibility":{"type":"object","required":["memberId","providerId","serviceDate","eligible","network"],"additionalProperties":false,"properties":{"memberId":{"$ref":"#/definitions/id"},"providerId":{"$ref":"#/definitions/id"},"serviceDate":{"$ref":"#/definitions/date"},"eligible":{"type":"boolean"},"network":{"enum":["in-network","out-of-network"]}}},
+    "authorization":{"type":"object","required":["serviceCode","decision"],"additionalProperties":false,"properties":{"serviceCode":{"enum":["TEST-ROUTINE","TEST-ADVANCED"]},"decision":{"enum":["required","not-required"]}}},
+    "claimInput":{"type":"object","required":["memberId","providerId","serviceDate","amountCents","idempotencyKey"],"additionalProperties":false,"properties":{"memberId":{"$ref":"#/definitions/id"},"providerId":{"$ref":"#/definitions/id"},"serviceDate":{"$ref":"#/definitions/date"},"amountCents":{"type":"integer","minimum":1,"maximum":10000000},"idempotencyKey":{"type":"string","pattern":"^[a-zA-Z0-9_-]{1,80}$"}}},
+    "claim":{"type":"object","required":["id","memberId","providerId","serviceDate","amountCents","status"],"additionalProperties":false,"properties":{"id":{"$ref":"#/definitions/id"},"memberId":{"$ref":"#/definitions/id"},"providerId":{"$ref":"#/definitions/id"},"serviceDate":{"$ref":"#/definitions/date"},"amountCents":{"type":"integer","minimum":1,"maximum":10000000},"status":{"enum":["received","in-review","completed"]}}},
+    "transition":{"type":"object","required":["status"],"additionalProperties":false,"properties":{"status":{"enum":["in-review","completed"]}}},
+    "error":{"type":"object","required":["error"],"additionalProperties":false,"properties":{"error":{"type":"string","minLength":1}}}
+  }
+}

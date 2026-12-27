@@ -18,3 +18,15 @@ Validation used a clean lockfile install with Node 24.24.0, Playwright 1.66.1, M
 | Firefox/WebKit/native execution | Not verified; browsers and/or devices unavailable |
 
 Verification is not an external adoption claim, whole-project mutation score, penetration-test certificate or WCAG compliance certificate. The draft PR is AI-assisted. Human review and GitHub-hosted CI are still needed. Device and public-target checks remain separate from deterministic local acceptance.
+
+## Coverage, acceptance and synthetic payer extension
+
+Local extension validation used Node 24.24 and an alternate Chromium binary from the npm-distributed Chromium package because the official Playwright browser CDN returned 403 and the system Chromium wrapper lacked a binary. The standard CI configuration still installs the official Playwright browser. The alternate binary is not a project dependency. Results: 18 unit tests, 66 local Web/API tests (10 synthetic healthcare tests), 3/3 scoped API/Web SDD scenarios and 2/2 declared requirements verified, 34/34 scoped technique gates met, zero skipped/flaky cases. Native mobile was discovered but not executed locally. Previous extended CI Android result: 4/5 passed, one UIAutomator dump infrastructure failure; the revised snapshot logic needs a fresh emulator run.
+
+| Instrumented scope | Lines | Statements | Functions | Branches |
+|---|---:|---:|---:|---:|
+| Unit scope | 100% | 100% | 100% | 95.65% |
+| Owned API server scope | 100% | 100% | 100% | 93.90% |
+| Owned browser JavaScript | 100% | 100% | 100% | 90.62% |
+
+These percentages do not apply to third-party sites, native applications, or uninstrumented framework modules. npm audit found 7 moderate and 0 high/critical findings; CycloneDX SBOM generated successfully. Human UAT sign-off remains pending. Synthetic payer tests do not certify real-world medical, claims, or regulatory behavior.
