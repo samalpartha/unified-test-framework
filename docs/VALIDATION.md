@@ -30,3 +30,44 @@ Local extension validation used Node 24.24 and an alternate Chromium binary from
 | Owned browser JavaScript | 100% | 100% | 100% | 90.62% |
 
 These percentages do not apply to third-party sites, native applications, or uninstrumented framework modules. npm audit found 7 moderate and 0 high/critical findings; CycloneDX SBOM generated successfully. Human UAT sign-off remains pending. Synthetic payer tests do not certify real-world medical, claims, or regulatory behavior.
+
+## Four-phase enterprise upgrade, December 27, 2026
+
+The Android activation and enterprise core commits are
+[`fbd443f`](https://github.com/samalpartha/unified-test-framework/commit/fbd443fe40fee6f24c2f09c1f95437399590eb58)
+and [`868ac50`](https://github.com/samalpartha/unified-test-framework/commit/868ac50d028a53ab80563e7cba32d23d1fb50949).
+The ZAP container-only follow-up is [`3254287`](https://github.com/samalpartha/unified-test-framework/commit/3254287a9a937f64dd6034a541bf09b34ef45fde).
+
+| Check | Observed outcome |
+|---|---|
+| Typecheck and unit | 23 unit tests passed, including 5 Android helper tests |
+| Owned Web/API | 68/68 passed, no skips/flakes; three API/Web SDD scenarios, two requirements |
+| Enterprise | 19/19 passed, 10 requirement groups satisfied, Pact provider verification and tarball smoke passed |
+| Android | 5/5 passed in each of two GitHub-hosted API 34 emulator runs; zero flakes, requirement and technique gate passed |
+| Cross browser | 76/76 Playwright tests passed across Chromium, Firefox, WebKit and emulated mobile web |
+| Public Web/API | 7/7 read-only public demo tests passed |
+| Infrastructure | 2/2 real PostgreSQL and Kafka tests passed |
+| Performance | k6 smoke profile passed CI thresholds against owned demo |
+| Mutation | 51/51 killed, scoped to demo/domain.mjs |
+| Supply chain | 3 moderate, zero high or critical advisories; CycloneDX SBOM gate passed |
+| Allure | Consolidated report generated in GitHub Actions |
+| Code coverage | Enterprise five core modules: 100% lines/statements/functions and 97.84% branches locally; existing code scopes also passed |
+
+Reproduce with the commands in [enterprise architecture](enterprise-architecture.md).
+Primary evidence: [PR run #53](https://github.com/samalpartha/unified-test-framework/actions/runs/52166860502),
+[extended run #54](https://github.com/samalpartha/unified-test-framework/actions/runs/52166939239).
+Run #54's ZAP step failed to start under a host UID due to a container working-directory
+permission error; the scanner configuration fix is separately reproducible.
+The synthetic optimizer benchmark selected 50 of 76 test executions across four
+constructed cases and retained all six seeded failing-test occurrences (34.21%
+fewer selections; no measured execution-time reduction or real production recall).
+No iOS simulator, live LLM, licensed full X12 guide, production member/claims system,
+human UAT sign-off or independent adoption was validated. This is a public reference
+implementation with explicit evidence scopes, not production compliance certification.
+
+[Scanner rerun #56](https://github.com/samalpartha/unified-test-framework/actions/runs/52167191721)
+completed the passive scan against the synthetic loopback demo: 64 passed rules,
+0 failed, 4 warning rules (non-storable content, Permissions Policy, modern web
+application and Cross-Origin Embedder Policy). The follow-up adds restrictive
+Permissions Policy and cross-origin isolation headers with regression assertions.
+The deliberately retained no-store policy prevents caching synthetic session responses.

@@ -10,7 +10,10 @@ const sessions = new Map();
 const mock=createHealthcareMock();
 const security = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-  'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' };
+  'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin' };
 function json(res, status, body) {
   res.writeHead(status, { ...security, 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(body));

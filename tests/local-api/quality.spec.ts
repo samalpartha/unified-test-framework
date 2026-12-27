@@ -59,7 +59,11 @@ test('security isolation, unauthorized admin, unknown IDs and malformed input',{
   expect((await request.get('/api/admin')).status()).toBe(401);
   expect((await request.post('/api/todos',{headers:{...headers,'Content-Type':'application/json'},data:'{broken'})).status()).toBe(400);
   expect((await request.post('/api/todos',{headers:{...headers,'Content-Type':'text/plain'},data:'hello'})).status()).toBe(415);
-  expect((await request.get('/api/todos',{headers})).headers()['x-content-type-options']).toBe('nosniff');
+  const securityHeaders=(await request.get('/api/todos',{headers})).headers();
+  expect(securityHeaders['x-content-type-options']).toBe('nosniff');
+  expect(securityHeaders['cache-control']).toBe('no-store');
+  expect(securityHeaders['permissions-policy']).toContain('geolocation=()');
+  expect(securityHeaders['cross-origin-resource-policy']).toBe('same-origin');
   expect(await (await request.get('/api/todos',{headers})).json()).toHaveLength(1);
 });
 test('concurrent creation does not lose data',{tag:['@regression','@concurrency']},async({request,headers})=>{

@@ -36,6 +36,10 @@ test('API-to-UI state and reload persistence',{tag:['@integration','@regression'
 test('literal text rendering and response headers',{tag:['@security','@regression']},async({page,session})=>{
   const r=await page.goto('/?session='+session);expect(r?.headers()['content-security-policy']).toContain("script-src 'self'");
   expect(r?.headers()['x-frame-options']).toBe('DENY');
+  expect(r?.headers()['permissions-policy']).toContain('camera=()');
+  expect(r?.headers()['cross-origin-embedder-policy']).toBe('require-corp');
+  expect(r?.headers()['cross-origin-opener-policy']).toBe('same-origin');
+  expect(r?.headers()['cross-origin-resource-policy']).toBe('same-origin');
   const payload='<img src=x onerror=alert(1)>';
   await page.getByRole('textbox',{name:'Task title'}).fill(payload);
   await page.getByRole('button',{name:'Add task'}).click();
