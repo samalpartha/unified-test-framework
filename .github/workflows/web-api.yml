@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
   workflow_dispatch:
     inputs:
       run_android:
@@ -11,6 +12,10 @@ on:
         default: false
       run_public:
         description: Run read-only/public demo checks (limited concurrency)
+        type: boolean
+        default: false
+      run_zap:
+        description: Run passive ZAP scan against the local synthetic app
         type: boolean
         default: false
       cross_browser:
@@ -176,7 +181,7 @@ jobs:
           name: allure-cross-browser
           path: allure-results/
   android:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_android
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.run_android)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -201,8 +206,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          force-avd-creation: true
           script: |
-            adb install -r "$GITHUB_WORKSPACE/app.apk"
+            adb install -r -g "$GITHUB_WORKSPACE/app.apk"
             export ANDROID_BUNDLE_ID="$FDROID_BUNDLE_ID"
             export ANDROID_DEVICE_ID=emulator-5554
             export ADB_PATH="$(command -v adb)"
@@ -225,9 +233,81 @@ jobs:
         with:
           name: allure-mobile
           path: allure-results/
+  enterprise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:enterprise:coverage
+      - run: npm run quality:benchmark | tee artifacts/enterprise/benchmark.txt
+      - run: npm run quality:package-smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: enterprise-evidence
+          path: artifacts/enterprise/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-enterprise
+          path: allure-results/
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: docker compose -f compose.enterprise.yml up -d --wait --wait-timeout 180
+      - run: npm run test:infrastructure
+      - if: always()
+        run: |
+          mkdir -p artifacts/infrastructure
+          docker compose -f compose.enterprise.yml logs --no-color > artifacts/infrastructure/services.log
+          docker compose -f compose.enterprise.yml down -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: infrastructure-evidence
+          path: artifacts/infrastructure/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-infrastructure
+          path: allure-results/
+  zap:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_zap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:zap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-evidence
+          path: artifacts/zap/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-zap
+          path: allure-results/
   report:
     if: always()
-    needs: [test, supply-chain, mutation, performance, public, cross-browser, android]
+    needs: [test, supply-chain, mutation, performance, public, cross-browser, android, enterprise, infrastructure, zap]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -41,7 +41,15 @@
     "test:ab": "npm test -- --grep @ab",
     "test:integration": "npm test -- --grep @integration",
     "test:supply-chain": "node scripts/supply-chain.mjs",
-    "test:healthcare": "npm test -- --grep @healthcare"
+    "test:healthcare": "npm test -- --grep @healthcare",
+    "test:enterprise": "node scripts/enterprise.mjs",
+    "test:enterprise:coverage": "c8 --all --include=\"packages/quality-core/{data,quality,resilience,payer,trace}.mjs\" --reporter=text --reporter=json-summary --reporter=lcov --reports-dir=artifacts/enterprise/coverage --check-coverage --per-file --lines=85 --branches=70 --functions=80 --statements=85 npm run test:enterprise",
+    "quality:plan": "node packages/quality-core/cli.mjs plan specs/enterprise/catalog.json",
+    "quality:benchmark": "node packages/quality-core/cli.mjs benchmark specs/enterprise/catalog.json specs/enterprise/benchmark.json",
+    "quality:pack": "npm pack --dry-run ./packages/quality-core",
+    "test:infrastructure": "node scripts/external-evidence.mjs infrastructure",
+    "quality:package-smoke": "node scripts/package-smoke.mjs",
+    "test:zap": "node scripts/external-evidence.mjs zap"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -54,6 +62,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@pact-foundation/pact": "^17.1.6",
     "@stryker-mutator/core": "^10.2.0",
     "@types/node": "^26.6.12",
     "ajv": "^8.21.0",
@@ -63,8 +72,14 @@
     "istanbul-lib-coverage": "^3.2.2",
     "istanbul-lib-report": "^3.0.1",
     "istanbul-reports": "^3.2.0",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.23.1",
     "typescript": "^7.1.2",
     "v8-to-istanbul": "^9.3.0",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.28",
+    "qs": "6.17.2"
   }
 }

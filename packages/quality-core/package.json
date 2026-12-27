@@ -1,0 +1,11 @@
+{
+  "name": "@unified-test-framework/quality-core",
+  "version": "0.1.0",
+  "description": "Specification-driven enterprise quality engineering utilities",
+  "type": "module",
+  "license": "MIT",
+  "engines": {"node": ">=22.12.0"},
+  "exports": "./index.mjs",
+  "bin": {"unified-quality": "./cli.mjs"},
+  "files": ["*.mjs", "README.md", "LICENSE"]
+}

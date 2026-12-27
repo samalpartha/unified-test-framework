@@ -13,7 +13,10 @@
     "@integration": 1,
     "@responsive": 1,
     "@ab": 2,
-    "@uat": 1
+    "@uat": 1,
+    "@visual": 1,
+    "@localization": 1,
+    "@compatibility": 1
   },
   "api": {
     "@smoke": 2,

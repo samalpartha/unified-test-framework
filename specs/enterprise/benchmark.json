@@ -1,0 +1,36 @@
+[
+  {
+    "changed": [
+      "packages/quality-core/data.mjs"
+    ],
+    "failingTests": [
+      "ENT-001",
+      "ENT-003"
+    ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/resilience.mjs"
+    ],
+    "failingTests": [
+      "ENT-010",
+      "ENT-011"
+    ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/quality.mjs"
+    ],
+    "failingTests": [
+      "ENT-005"
+    ]
+  },
+  {
+    "changed": [
+      "unknown"
+    ],
+    "failingTests": [
+      "ENT-013"
+    ]
+  }
+]

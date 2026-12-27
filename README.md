@@ -111,3 +111,12 @@ Part of the accessibility oracle is inspired by [axe-core issue #5651](https://g
 ### Synthetic healthcare payer mock
 
 `npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md).
+
+## Enterprise architecture and reference quality core
+
+See [enterprise architecture](docs/enterprise-architecture.md) for the executable
+enterprise test matrix, evidence boundaries, container-backed database/event adapters,
+Pact consumer/provider verification, synthetic healthcare interoperability, resilient
+service virtualization, change-aware selection, requirement gates and package CLI.
+Run `npm run test:enterprise:coverage` for the scoped enterprise quality gate.
+The package is tested as an installable tarball; it is not yet published to npm.
