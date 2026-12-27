@@ -3,3 +3,9 @@ test-results/
 playwright-report/
 mobilewright-report/
 .env
+
+allure-results/
+allure-report/
+artifacts/
+reports/
+.stryker-tmp/

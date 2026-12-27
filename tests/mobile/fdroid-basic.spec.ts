@@ -1,16 +1,17 @@
 import { test, expect } from '@mobilewright/test';
 import { execFileSync } from 'node:child_process';
+import { loadSpecs } from '../../src/sdd/spec';
 
 const BUNDLE_ID = 'org.fdroid.basic';
 const DEBUG = process.env.MOBILE_DEBUG === '1';
 
 function adb(args: string[]): string {
   const adbPath = process.env.ADB_PATH ?? 'adb';
-  const serial = execFileSync(adbPath, ['devices'], { encoding: 'utf8' })
-    .split('\n')
-    .map((l) => l.trim().split(/\s+/))
-    .find((p) => p[1] === 'device')?.[0];
-  if (!serial) throw new Error('no adb device online');
+  const online = execFileSync(adbPath, ['devices'], { encoding: 'utf8' })
+    .split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => p[1] === 'device').map(p=>p[0]);
+  const configured=process.env.ANDROID_DEVICE_ID;
+  const serial=configured ? online.find(id=>id===configured) : online.length===1 ? online[0] : undefined;
+  if (!serial) throw new Error('Select exactly one online device with ANDROID_DEVICE_ID');
   const out = execFileSync(adbPath, ['-s', serial, ...args], { encoding: 'utf8' });
   if (DEBUG) console.log(`[adb ${serial}] ${args.join(' ')} -> ${out.trim().slice(0, 200)}`);
   return out;
@@ -91,7 +92,7 @@ async function dismissAnrIfShown(screen: { viewTree(): Promise<any[]>; tap(x: nu
 
 // Device-level check: no UI dump needed. It reads the foreground window and the process from adb,
 // so it does not depend on the emulator's UI service, which is intermittently killed on CI.
-test('starts the app and keeps it in the foreground', async ({ device }) => {
+test('starts the app and keeps it in the foreground', {tag:['@smoke','@bvt','@public']}, async ({ device }) => {
   await device.launchApp(BUNDLE_ID);
   let focused = false;
   for (let i = 0; i < 60 && !focused; i++) {
@@ -104,7 +105,7 @@ test('starts the app and keeps it in the foreground', async ({ device }) => {
 
 // UI check: reads the screen text. This depends on the emulator's UI dump, so it can fail for
 // reasons outside the app. Run it where the dump works.
-test('shows the main tabs', async ({ device, screen }) => {
+test('shows the main tabs', {tag:['@regression','@public','@accessibility']}, async ({ device, screen }) => {
   await device.launchApp(BUNDLE_ID);
   // The app fetches its catalogue on start. Wait for that to finish before reading the tabs.
   await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({ timeout: 90_000 });
@@ -113,4 +114,41 @@ test('shows the main tabs', async ({ device, screen }) => {
   await expect(screen.getByText('Discover')).toBeVisible();
   await expect(screen.getByText('Search')).toBeVisible();
   await expect(screen.getByText('My apps')).toBeVisible();
+});
+
+// Executes the same validated specification model as the Web/API adapters.
+for (const scenario of loadSpecs('mobile-android')) {
+  test(scenario.id+' '+scenario.title, {tag:[...scenario.tags,'@public'],annotation:{type:'requirement',description:scenario.requirement}},async({device,screen},info)=>{
+    await info.attach('specification',{body:JSON.stringify(scenario,null,2),contentType:'application/json'});
+    for(const step of scenario.steps) await test.step(step.action,async()=>{
+      if(step.action==='launch'){
+        await device.launchApp(BUNDLE_ID);
+        await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({timeout:90000});
+        await dismissAnrIfShown(screen);
+      }else if(step.action==='visible'){
+        await expect(screen.getByText(step.text!)).toBeVisible();
+      }else throw Error('Unsupported mobile action '+step.action);
+    });
+  });
+}
+test('navigation accessibility tree has named visible tabs', {tag:['@accessibility','@regression','@public']}, async({device,screen},info)=>{
+  await device.launchApp(BUNDLE_ID);
+  await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({timeout:90000});
+  await dismissAnrIfShown(screen);
+  const tree=await readTreeWithRetry(screen);
+  const flatten=(nodes:any[]):any[]=>nodes.flatMap(n=>[n,...flatten(n.children??[])]);
+  const visible=flatten(tree).filter(n=>n.isVisible!==false);
+  for(const label of ['Discover','Search','My apps']) {
+    expect(visible.some(n=>[n.label,n.text,n.value].includes(label)), 'Accessible name/text: '+label).toBe(true);
+  }
+  await info.attach('navigation-view-tree',{body:JSON.stringify(tree,null,2),contentType:'application/json'});
+});
+test('search navigation remains responsive and app stays foreground', {tag:['@regression','@exploratory','@public','@state']},async({device,screen})=>{
+  await device.launchApp(BUNDLE_ID);
+  await expect(screen.getByText('Fetching app repositories…')).not.toBeVisible({timeout:90000});
+  await dismissAnrIfShown(screen);
+  await screen.getByText('Search',{exact:true}).tap();
+  expect(focus().includes(BUNDLE_ID)).toBe(true);
+  await device.launchApp(BUNDLE_ID);
+  expect(focus().includes(BUNDLE_ID)).toBe(true);
 });

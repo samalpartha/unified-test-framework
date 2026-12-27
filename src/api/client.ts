@@ -7,13 +7,22 @@ export interface ApiClientOptions {
 
 /**
  * Thin JSON client over Playwright's APIRequestContext.
- * Adds bearer auth, JSON parsing and a status check that reports the body on failure.
+ * Adds bearer auth, JSON parsing, exact-origin restrictions and status checks.
  */
 export class ApiClient {
   constructor(
     private readonly request: APIRequestContext,
     private readonly options: ApiClientOptions,
   ) {}
+
+  private url(path: string): string {
+    const base = new URL(this.options.baseURL);
+    const target = new URL(path, base);
+    if (target.origin !== base.origin || target.username || target.password) {
+      throw new Error('API client does not permit cross-origin requests or URL credentials');
+    }
+    return target.href;
+  }
 
   private headers(extra?: Record<string, string>): Record<string, string> {
     const headers: Record<string, string> = { Accept: 'application/json', ...extra };
@@ -22,22 +31,22 @@ export class ApiClient {
   }
 
   async get<T = unknown>(path: string, params?: Record<string, string | number>): Promise<{ status: number; body: T; response: APIResponse }> {
-    const response = await this.request.get(path, { headers: this.headers(), params });
+    const response = await this.request.get(this.url(path), { headers: this.headers(), params, maxRedirects: 0 });
     return this.parse<T>(response);
   }
 
   async post<T = unknown>(path: string, data: unknown): Promise<{ status: number; body: T; response: APIResponse }> {
-    const response = await this.request.post(path, { headers: this.headers({ 'Content-Type': 'application/json' }), data });
+    const response = await this.request.post(this.url(path), { headers: this.headers({ 'Content-Type': 'application/json' }), data, maxRedirects: 0 });
     return this.parse<T>(response);
   }
 
   async put<T = unknown>(path: string, data: unknown): Promise<{ status: number; body: T; response: APIResponse }> {
-    const response = await this.request.put(path, { headers: this.headers({ 'Content-Type': 'application/json' }), data });
+    const response = await this.request.put(this.url(path), { headers: this.headers({ 'Content-Type': 'application/json' }), data, maxRedirects: 0 });
     return this.parse<T>(response);
   }
 
   async delete(path: string): Promise<{ status: number; response: APIResponse }> {
-    const response = await this.request.delete(path, { headers: this.headers() });
+    const response = await this.request.delete(this.url(path), { headers: this.headers(), maxRedirects: 0 });
     return { status: response.status(), response };
   }
 
@@ -47,7 +56,7 @@ export class ApiClient {
     expectedStatus = 200,
   ): Promise<T> {
     const { status, body } = await result;
-    expect(status, `unexpected status, body: ${JSON.stringify(body)}`).toBe(expectedStatus);
+    expect(status, 'unexpected HTTP status (response body omitted to avoid sensitive logging)').toBe(expectedStatus);
     return body;
   }
 

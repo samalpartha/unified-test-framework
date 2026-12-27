@@ -1,0 +1,46 @@
+version: 1
+scenarios:
+  - id: SDD-API-001
+    requirement: REQ-TASK-001
+    channel: api
+    title: Create, complete, reopen and delete a task
+    tags: ["@bvt", "@smoke", "@regression", "@state"]
+    steps:
+      - {action: list, count: 0}
+      - {action: create, title: Spec-driven task, status: 201}
+      - {action: state, text: active}
+      - {action: transition, transition: complete, status: 200}
+      - {action: state, text: completed}
+      - {action: transition, transition: complete, status: 409}
+      - {action: state, text: completed}
+      - {action: transition, transition: reopen, status: 200}
+      - {action: state, text: active}
+      - {action: delete, status: 200}
+      - {action: list, count: 0}
+  - id: SDD-WEB-001
+    requirement: REQ-TASK-001
+    channel: web
+    title: Manage task lifecycle through the browser
+    tags: ["@bvt", "@smoke", "@regression", "@state"]
+    steps:
+      - {action: open}
+      - {action: count, count: 0}
+      - {action: add, title: Specification task}
+      - {action: visible, text: Task added}
+      - {action: count, count: 1}
+      - {action: complete, title: Specification task}
+      - {action: visible, text: "Specification task (completed)"}
+      - {action: reopen, title: Specification task}
+      - {action: visible, text: "Specification task (active)"}
+      - {action: delete, title: Specification task}
+      - {action: count, count: 0}
+  - id: SDD-MOBILE-001
+    requirement: REQ-FDROID-001
+    channel: mobile-android
+    title: Public F-Droid app exposes the primary navigation
+    tags: ["@smoke", "@bvt", "@regression", "@accessibility"]
+    steps:
+      - {action: launch}
+      - {action: visible, text: Discover}
+      - {action: visible, text: Search}
+      - {action: visible, text: My apps}

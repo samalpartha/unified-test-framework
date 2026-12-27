@@ -14,21 +14,24 @@ export default defineConfig({
   retries: 0,
   timeout: 120_000,
   forbidOnly: !!process.env.CI,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  failOnFlakyTests: !!process.env.CI,
+  reporter: [['list'], ['html', { open: 'never' }], ['allure-playwright', { resultsDir: process.env.ALLURE_RESULTS_DIR || 'allure-results/mobile', detail: true }]],
   projects: [
     {
       name: 'mobile-android',
+      testMatch: '**/fdroid-basic.spec.ts',
       // One retry for emulator faults (the UI dump can be killed). The first attempt still shows in the report.
       retries: 1,
       use: {
         platform: 'android',
-        bundleId: env.mobile.androidBundleId,
+        bundleId: 'org.fdroid.basic',
         deviceId: env.mobile.deviceIdAndroid,
         installApps: env.mobile.androidApk,
       },
     },
     {
       name: 'mobile-ios',
+      testDir: './tests/mobile-template',
       use: {
         platform: 'ios',
         bundleId: env.mobile.iosBundleId,
