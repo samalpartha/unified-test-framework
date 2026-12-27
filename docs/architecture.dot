@@ -1,0 +1,21 @@
+digraph UTF {
+  graph [rankdir=TB, bgcolor="#F8FAFC", pad="0.32", nodesep="0.28", ranksep="0.54", splines=ortho, fontname="DejaVu Sans", label="Unified Test Framework  |  Logical architecture", labelloc=t, fontsize=23, fontcolor="#14253D"];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin="0.18,0.12", color="#C5D1E0", fontcolor="#14253D", penwidth=1.3];
+  edge [color="#64748B", arrowsize=0.65, penwidth=1.25];
+  specs [fillcolor="#E0E7FF", color="#818CF8", label=<<B>Specification &amp; test design</B><BR/><FONT POINT-SIZE="11">YAML scenarios • requirement IDs • risk catalog<BR/>Boundary • partition • state • orthogonal / pairwise</FONT>>];
+  plan [fillcolor="#E0E7FF", color="#818CF8", label=<<B>Test orchestration</B><BR/><FONT POINT-SIZE="11">npm scripts • GitHub Actions • quality-core CLI<BR/>Advisory change-impact selection • isolated fixtures</FONT>>];
+  specs -> plan;
+  web [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Web &amp; API</B><BR/><FONT POINT-SIZE="11">Playwright<BR/>axe-core • UI / API contracts</FONT>>];
+  mobile [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Native mobile</B><BR/><FONT POINT-SIZE="11">Mobilewright + ADB<BR/>Android • iOS template</FONT>>];
+  core [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Enterprise core</B><BR/><FONT POINT-SIZE="11">Node test • Pact • SQL<BR/>Events • payer • resilience</FONT>>];
+  nonfunc [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Specialized runners</B><BR/><FONT POINT-SIZE="11">k6 • Stryker • ZAP<BR/>Dependency audit / SBOM</FONT>>];
+  {rank=same; web; mobile; core; nonfunc}
+  plan -> {web mobile core nonfunc};
+  web -> mobile -> core -> nonfunc [style=invis,weight=20];
+  targets [fillcolor="#DCFCE7", color="#4ADE80", label=<<B>Execution targets and service virtualization</B><BR/><FONT POINT-SIZE="11">Local Task Lab • synthetic payer / Pact mock • PostgreSQL / Kafka<BR/>Pinned Android APK • authorized iOS app • opt-in public demos<BR/>Performance and security probes restricted to owned services</FONT>>];
+  {web mobile core nonfunc} -> targets;
+  evidence [fillcolor="#FEF3C7", color="#F59E0B", label=<<B>Independent evidence &amp; quality gates</B><BR/><FONT POINT-SIZE="11">Observed requirement / technique coverage • V8 / c8 code coverage<BR/>Mutation score • performance thresholds • failures / traces • raw artifacts</FONT>>];
+  targets -> evidence;
+  reports [fillcolor="#CCFBF1", color="#2DD4BF", label=<<B>Consolidated Allure reporting</B><BR/><FONT POINT-SIZE="11">Per-channel results • attachments • CI artifacts • reproducible evidence<BR/>Reports preserve failed and skipped outcomes</FONT>>];
+  evidence -> reports;
+}

@@ -2,6 +2,7 @@
   "name": "unified-test-framework",
   "version": "2.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "One test framework for Web (Playwright), API (Playwright request) and Mobile (Mobilewright)",
   "scripts": {

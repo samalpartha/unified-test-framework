@@ -1,8 +1,63 @@
+# Unified Test Framework
+
+[![MIT License](https://img.shields.io/badge/License-MIT-22C55E.svg)](LICENSE)
 [![Tests](https://github.com/samalpartha/unified-test-framework/actions/workflows/web-api.yml/badge.svg)](https://github.com/samalpartha/unified-test-framework/actions/workflows/web-api.yml)
+[![Node.js 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-339933?logo=node.js&logoColor=white)](package.json)
+[![Playwright](https://img.shields.io/badge/Web%20%26%20API-Playwright-2EAD33)](playwright.config.ts)
+[![Mobilewright](https://img.shields.io/badge/Native-Mobilewright-2563EB)](playwright.mobile.config.ts)
 
-# Unified Test Framework v2.0
+An open-source, specification-driven quality engineering reference framework for Web, API and native mobile applications. Built to demonstrate enterprise test architecture with testable requirements, reproducible data, service virtualization, independent quality gates and consolidated evidence. Designed for adoption across industries, including regulated healthcare payer workflows, without relying on proprietary systems or real member data.
 
-Playwright for Web and API, Mobilewright for native Android/iOS, with specification-driven development, test-design generators, automated accessibility, security checks, k6 performance profiles, mutation testing and consolidated Allure evidence.
+**One repository, multiple execution engines, traceable quality decisions.**
+
+[Quick start](#quick-start) · [Architecture](#architecture) · [Capability matrix](#capability-matrix) · [Validation evidence](#validation-evidence) · [Test targets](#test-targets) · [Contributing](#contributing) · [License](#license)
+
+## Architecture
+
+![Logical architecture: specifications and risk-aware orchestration feed Playwright, Mobilewright, enterprise test modules and specialized runners; isolated targets feed evidence gates and consolidated Allure reports.](docs/architecture.svg)
+
+The diagram is a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of the Web/API and native execution engines. The independently installable quality-core package provides data, resilience, payer, trace and test-selection utilities. Full suites remain the CI gate; changed-file selection is advisory. See [architecture decisions and production integration](docs/enterprise-architecture.md) and the [editable diagram source](docs/architecture.dot).
+
+## Capability matrix
+
+| Quality area | Implemented scope |
+|---|---|
+| Functional and acceptance | Unit, integration, smoke, BVT, regression, automated UAT scenarios, deterministic A/B allocation, cross-channel assertions |
+| Specification-driven development | Strict YAML scenarios, explicit requirement IDs, observed requirement/technique coverage gates |
+| Systematic test design | Boundary value analysis, equivalence partitioning, state transitions, OA(9,4,3,2), pairwise decision tables |
+| Exploration | Seeded ad hoc and exploratory checks, replayable data and documented human charters |
+| Web and mobile | Chromium, Firefox, WebKit, mobile Web, Android native; iOS user-app template |
+| Accessibility and visual | axe-core, keyboard/focus oracles, Android UI-tree signals, same-run visual checks, Unicode/localization/responsive checks |
+| API and service virtualization | JSON Schema and Pact consumer/provider verification, deterministic synthetic test data, mock services |
+| Security and privacy | Authorization-negative checks, isolation, security headers, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
+| Performance and resilience | k6 smoke/load/spike/stress/soak, retries, transport errors, idempotency, restore/reconciliation |
+| Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
+| Healthcare reference suite | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
+| Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
+| Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, failure taxonomy, correlated traces, offline AI-output checks |
+| Delivery and evidence | GitHub Actions, reusable workflow, local Docker/Compose, tarball installation smoke check, Allure and raw artifacts |
+
+## Validation evidence
+
+The following results refer to the December 27, 2026 enterprise implementation, before this documentation update. Each result is scoped to the listed suite.
+
+| Verified scope | Observed result |
+|---|---:|
+| Local owned Web/API suite | 68/68 passed |
+| Unit tests | 23/23 passed |
+| Enterprise tests | 19/19 passed |
+| Android emulator | 5/5 passed, no flakes |
+| Cross-browser and mobile Web | 76/76 passed |
+| Opt-in public Web/API | 7/7 passed |
+| Real PostgreSQL and Kafka | 2/2 passed |
+| Mutation, demo/domain.mjs only | 51/51 mutants killed |
+| Enterprise code coverage, five instrumented modules | 100% lines, 97.84% branches |
+| Passive ZAP against local synthetic app | 0 failed rules, 2 warnings |
+| k6 owned-loopback smoke | CI thresholds passed |
+
+Evidence: [PR validation run #57](https://github.com/samalpartha/unified-test-framework/actions/runs/52167552140), [extended run #58](https://github.com/samalpartha/unified-test-framework/actions/runs/52167712295), [public-job run #54](https://github.com/samalpartha/unified-test-framework/actions/runs/52166939239) (public checks passed; an unrelated ZAP container startup failure was fixed in later runs), and [validation history](docs/VALIDATION.md). CI artifacts have finite retention.
+
+The framework is a reference implementation, not production certification. iOS execution, human UAT sign-off, production-scale performance, full FHIR/X12 conformance, live LLM evaluation and independent downstream adoption remain unverified. The synthetic payer rules do not represent any real insurer.
 
 ## Quick start
 
@@ -18,6 +73,7 @@ npm run spec:validate
 npm run test:bvt
 npm test
 npm run test:mutation
+npm run test:enterprise:coverage
 npm run report:allure
 npm run report:open
 ```
@@ -67,7 +123,7 @@ npm run test:mobile:android -- --list
 npm run test:mobile:android
 ```
 
-Set ANDROID_DEVICE_ID explicitly if multiple devices are attached, as the ADB helper rejects ambiguity. The Android public demo runs only F-Droid tests. The iOS project selects the existing user-app template separately, with IOS_BUNDLE_ID/IOS_DEVICE_NAME and test credentials configured. No iOS test is asserted as executed without a real simulator and suitable app. Native view-tree checks are accessibility signals, not full TalkBack/VoiceOver coverage. The original F-Droid UI dump is susceptible to emulator infrastructure failures; those remain visible and CI fails on flaky runs.
+Set ANDROID_DEVICE_ID explicitly if multiple devices are attached, as the ADB helper rejects ambiguity. The Android public demo runs only F-Droid tests. The iOS project selects the existing user-app template separately, with IOS_BUNDLE_ID/IOS_DEVICE_NAME and test credentials configured. No iOS test is asserted as executed without a real simulator and suitable app. Native view-tree checks are accessibility signals, not full TalkBack/VoiceOver coverage. The Android launch helper resolves and activates the exact installed activity, polls the foreground state and preserves infrastructure failures in the results. CI fails on flaky runs.
 
 ## Allure and CI
 
@@ -77,6 +133,8 @@ Set ANDROID_DEVICE_ID explicitly if multiple devices are attached, as the ADB he
 
 ```
 demo/                         original local Task Lab + testable domain policy
+contracts/                    contract definitions
+packages/quality-core/        installable enterprise utilities and CLI
 src/design/                   BVA, equivalence partitions, pairwise, OA L9, state model
 src/sdd/                      strict schema and YAML loader
 src/fixtures/                 isolated sessions and existing public API/Web fixtures
@@ -84,6 +142,8 @@ specs/                        channel-independent requirement/scenario declarati
 tests/local-web/              Playwright, accessibility, reliability, model-based exploration
 tests/local-api/              contracts, model-based and generated design cases
 tests/unit/                   domain/design/SDD/report assertions
+tests/enterprise/              core utilities, Pact, payer, trace tests
+tests/infrastructure/         real PostgreSQL and Kafka checks
 tests/web/                    public TodoMVC
 tests/api/                    public API checks
 tests/mobile/                 Android F-Droid Basic
@@ -97,18 +157,14 @@ scripts/                      report converters, static traceability, runners
 
 Part of the accessibility oracle is inspired by [axe-core issue #5651](https://github.com/dequelabs/axe-core/issues/5651) and [PR #5653](https://github.com/dequelabs/axe-core/pull/5653). The framework uses the released axe package, not an unmerged change. Browser-based focus assertions and raw scan evidence distinguish independently observed behavior from package rule results. The new domain, fixture and test code is AI-assisted; independent human review and downstream adoption are not inferred from local tests.
 
-## Contributing
-
-[Contribution guide](CONTRIBUTING.md). New features need observable tests and reviewed specifications. Use approved test targets and keep failures, skipped device runs and evidence intact. MIT, see [LICENSE](LICENSE).
-
-### Code coverage, automation coverage and acceptance
+## Code coverage, automation coverage and acceptance
 
 - `npm run test:coverage`: unit + owned Web/API tests with separate Node and Chromium code coverage, per-file thresholds, HTML/LCOV/JSON, and Allure gate evidence.
 - `npm run coverage:automation -- web api`: observed scenario/requirement and technique coverage; missing, skipped or flaky cases do not earn credit.
 - `npm run test:ab`, `npm run test:uat`, `npm run test:integration`, `npm run test:unit`: independent test suites.
 - See [Coverage and gates](docs/COVERAGE.md) and [UAT checklist](docs/UAT.md) for precise scope and limitations.
 
-### Synthetic healthcare payer mock
+## Synthetic healthcare payer mock
 
 `npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md).
 
@@ -120,3 +176,39 @@ Pact consumer/provider verification, synthetic healthcare interoperability, resi
 service virtualization, change-aware selection, requirement gates and package CLI.
 Run `npm run test:enterprise:coverage` for the scoped enterprise quality gate.
 The package is tested as an installable tarball; it is not yet published to npm.
+
+## Enterprise quick run
+
+```bash
+npm run test:enterprise:coverage
+npm run quality:plan -- packages/quality-core/data.mjs
+npm run quality:benchmark
+npm run quality:package-smoke
+
+docker compose -f compose.enterprise.yml up -d --wait
+npm run test:infrastructure
+docker compose -f compose.enterprise.yml down -v
+npm run report:allure
+```
+
+Keep full-suite execution as the release gate. Use the synthetic benchmark to evaluate advisory selection, not to claim production savings or defect recall. Run the Compose commands only in an isolated test environment; the final command removes the local test volumes.
+
+## Documentation
+
+- [Test strategy and test design](docs/TEST_STRATEGY.md)
+- [Enterprise architecture and boundaries](docs/enterprise-architecture.md)
+- [Coverage and quality gates](docs/COVERAGE.md)
+- [Synthetic healthcare mock](docs/HEALTHCARE_MOCK.md)
+- [Human UAT checklist](docs/UAT.md)
+- [Validation history](docs/VALIDATION.md)
+- [Architecture decision record](docs/adr/0001-enterprise-core.md)
+- [Quality-core package](packages/quality-core/README.md)
+- [Security policy](SECURITY.md)
+
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md). New features need observable tests and reviewed specifications. Use approved test targets, synthetic data and explicit evidence scopes. Reproducible issues, test cases, integration adapters and independent feedback are welcome.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Partha Sarathi Samal. The [quality-core package](packages/quality-core/LICENSE) retains the same license. Third-party dependencies retain their respective licenses.
