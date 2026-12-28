@@ -6,17 +6,30 @@
 [![Playwright](https://img.shields.io/badge/Web%20%26%20API-Playwright-2EAD33)](playwright.config.ts)
 [![Mobilewright](https://img.shields.io/badge/Native-Mobilewright-2563EB)](playwright.mobile.config.ts)
 
-An open-source, specification-driven quality engineering reference framework for Web, API and native mobile applications. Built to demonstrate enterprise test architecture with testable requirements, reproducible data, service virtualization, independent quality gates and consolidated evidence. Designed for adoption across industries, including regulated healthcare payer workflows, without relying on proprietary systems or real member data.
+An MIT-licensed, specification-driven quality engineering reference framework for Web, API, native mobile, data, distributed systems and healthcare payer interoperability. The framework connects testable specifications, reusable execution adapters, synthetic test data, fail-closed quality gates and auditable evidence from design through release.
 
-**One repository, multiple execution engines, traceable quality decisions.**
+**Mission:** make enterprise quality decisions reproducible, traceable and explainable across channels, systems and regulated industries. Healthcare payer assurance is a flagship reference domain; the framework is designed for adaptation beyond healthcare.
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Capability matrix](#capability-matrix) · [Validation evidence](#validation-evidence) · [Test targets](#test-targets) · [Contributing](#contributing) · [License](#license)
+[Project status](#project-status) · [Architecture](#architecture) · [Capabilities](#capability-matrix) · [Validation evidence](#validation-evidence) · [Roadmap](#roadmap) · [Quick start](#quick-start) · [Contributing](#contributing)
+
+## Project status
+
+Snapshot: December 27, 2026 (US Eastern time). Green CI is evidence for the exact tested revision, not independent adoption, production certification or a promise of regulatory compliance.
+
+| Milestone | State at snapshot | Evidence |
+|---|---|---|
+| Web, API, Android and enterprise foundation | Merged into main | [Enterprise upgrade #2](https://github.com/samalpartha/unified-test-framework/pull/2) |
+| Fail-closed reconciliation, test impact selection and dependency remediation | Merged into main | [PR #3](https://github.com/samalpartha/unified-test-framework/pull/3), [full run #64](https://github.com/samalpartha/unified-test-framework/actions/runs/52217096081) |
+| CI supply-chain hardening | CI-validated, pending merge at snapshot | [PR #4](https://github.com/samalpartha/unified-test-framework/pull/4), [full run #67](https://github.com/samalpartha/unified-test-framework/actions/runs/52217639828) |
+| Healthcare interoperability and enterprise assurance extension | CI-validated, pending merge at snapshot | [PR #5](https://github.com/samalpartha/unified-test-framework/pull/5), [full run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002) |
+
+The main branch provides the 19-case enterprise baseline. PR #5 adds 15 mandatory healthcare cases for a 34-case enterprise catalog; until the PR merges, use the PR branch for those new capabilities. PR #4 independently migrates seven GitHub Actions to Node.js 24, pins 45 references to full commit SHAs and disables persisted checkout credentials across 11 jobs. Neither pending set is represented as already merged.
 
 ## Architecture
 
 ![Logical architecture: specifications and risk-aware orchestration feed Playwright, Mobilewright, enterprise test modules and specialized runners; isolated targets feed evidence gates and consolidated Allure reports.](docs/architecture.svg)
 
-The diagram is a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of the Web/API and native execution engines. The independently installable quality-core package provides data, resilience, payer, trace and test-selection utilities. Full suites remain the CI gate; changed-file selection is advisory. See [architecture decisions and production integration](docs/enterprise-architecture.md) and the [editable diagram source](docs/architecture.dot).
+The diagram is a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of the Web/API and native execution engines. The independently installable quality-core package provides data, resilience, payer, trace and test-selection utilities. PR #5 adds the healthcare interoperability and cross-format reconciliation oracles. Full suites remain the CI gate; changed-file selection is advisory. See [architecture decisions and production integration](docs/enterprise-architecture.md) and the [editable diagram source](docs/architecture.dot).
 
 ## Capability matrix
 
@@ -32,32 +45,74 @@ The diagram is a logical view, not a claim that every runner targets every servi
 | Security and privacy | Authorization-negative checks, isolation, security headers, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
 | Performance and resilience | k6 smoke/load/spike/stress/soak, retries, transport errors, idempotency, restore/reconciliation |
 | Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
-| Healthcare reference suite | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; FHIR graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
+| Healthcare payer reference suite (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
+| Healthcare interoperability extension (PR #5, validated) | FHIR resource graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
 | Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, failure taxonomy, correlated traces, offline AI-output checks |
 | Delivery and evidence | GitHub Actions, reusable workflow, local Docker/Compose, tarball installation smoke check, Allure and raw artifacts |
 
 ## Validation evidence
 
-The following results refer to the December 27, 2026 enterprise implementation, before this documentation update. Each result is scoped to the listed suite.
+The most recent full regression of the healthcare feature branch at commit [`c9d4682`](https://github.com/samalpartha/unified-test-framework/commit/c9d4682d37126189fb689ea8659ab33e1a4dc9bb) passed all **11 CI jobs**, with 19 non-expired artifacts at the time of verification. The standard PR run passed all 8 executed jobs; 3 optional jobs were excluded. The main baseline and the independent CI-hardening branch were also validated using all 11 jobs (runs #64 and #67).
 
-| Verified scope | Observed result |
+| Verified scope | Observed result on the tested feature branch |
 |---|---:|
-| Local owned Web/API suite | 68/68 passed |
+| Owned Web/API suite | 68/68 passed |
 | Unit tests | 23/23 passed |
-| Enterprise tests | 19/19 passed |
-| Android emulator | 5/5 passed, no flakes |
+| Enterprise requirement gate | 34/34 passed (19 baseline + 15 healthcare) |
+| Android emulator | 5/5 passed |
 | Cross-browser and mobile Web | 76/76 passed |
-| Opt-in public Web/API | 7/7 passed |
-| Real PostgreSQL and Kafka | 2/2 passed |
+| Opt-in public Web/API | 7 passed; 1 opt-in APK check skipped |
+| Real PostgreSQL and Kafka integration | 2/2 passed |
 | Mutation, demo/domain.mjs only | 51/51 mutants killed |
-| Enterprise code coverage, five instrumented modules | 100% lines, 97.84% branches |
-| Passive ZAP against local synthetic app | 0 failed rules, 2 warnings |
+| Targeted healthcare oracle fault experiment | 8/8 deliberately seeded faults detected locally, not a full mutation campaign |
+| Enterprise coverage, six instrumented modules | 100% lines, 98.54% branches, 100% functions/statements |
+| New healthcare module coverage | 100% lines, 98.62% branches |
+| Passive ZAP against owned synthetic app | 66 passed rules, 0 failed, 2 warnings |
+| Dependency audit | 0 findings in the verified lockfile |
 | k6 owned-loopback smoke | CI thresholds passed |
+| Installable quality-core tarball & Pact provider verification | Passed |
+| Consolidated report | Allure and supporting evidence artifacts generated |
 
-Evidence: [PR validation run #57](https://github.com/samalpartha/unified-test-framework/actions/runs/52167552140), [extended run #58](https://github.com/samalpartha/unified-test-framework/actions/runs/52167712295), [public-job run #54](https://github.com/samalpartha/unified-test-framework/actions/runs/52166939239) (public checks passed; an unrelated ZAP container startup failure was fixed in later runs), and [validation history](docs/VALIDATION.md). CI artifacts have finite retention.
+Evidence: [main baseline full run #64](https://github.com/samalpartha/unified-test-framework/actions/runs/52217096081), [CI modernization run #67](https://github.com/samalpartha/unified-test-framework/actions/runs/52217639828), [healthcare standard PR run #68](https://github.com/samalpartha/unified-test-framework/actions/runs/52224107349), [healthcare all-options run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002), and [validation history](docs/VALIDATION.md). CI artifacts have finite retention. The counts overlap across suites and are not an aggregate unique-test total.
 
-The framework is a reference implementation, not production certification. iOS execution, human UAT sign-off, production-scale performance, full FHIR/X12 conformance, live LLM evaluation and independent downstream adoption remain unverified. The synthetic payer rules do not represent any real insurer.
+These are scoped results, not whole-repository coverage, a penetration-test certificate or production readiness certification. The two ZAP warnings concern non-storable content and modern web application detection. No native iOS execution, human UAT sign-off, production-scale performance, full FHIR/X12/HL7 conformance, live LLM evaluation or independent downstream adoption has been demonstrated.
+
+## Roadmap
+
+The roadmap is prioritized by risk, dependency and evidence readiness rather than calendar commitments. Planned entries are proposed engineering targets, not completed features. Each phase ends with objective acceptance criteria; a failed or missing mandatory gate blocks promotion.
+
+| Phase / priority | What we have achieved or plan to achieve | Acceptance evidence |
+|---|---|---|
+| 1. Foundation (complete) | Specification-driven Web/API/mobile execution, deterministic data and test-design utilities, standard reporting, PR CI, coverage and mutation | Reproducible full suites, requirement and technique gates, zero false-pass on missing observations |
+| 2. Enterprise core (complete) | Pact, PostgreSQL/Kafka/SQLite, synthetic payer rules, retry/replay/idempotency, test selection, tracing, SBOM and installable quality-core | 19-case baseline gate and reproducible container integration |
+| 3. Reliability and interoperability (validated PRs #4/#5) | Immutable action pins, Node.js 24 action runtimes, wider healthcare fixture coverage, transactional outbox and cross-format reconciliation | 11/11 jobs per feature branch, 34 enterprise cases for PR #5, artifact-backed coverage and negative scenarios; review and merge pending at snapshot |
+| 4. Healthcare standards and payer adapters (next) | Authorized FHIR profile/terminology validation, SMART/OAuth scope tests, full X12 and HL7 adapters, NCPDP and partner-specific contracts | Approved implementation guides and sandbox; positive and negative conformance corpus; correlation, acknowledgments, authorization, reconciliation and error recovery observed |
+| 5. Production-grade enterprise assurance (next) | Workload and disaster recovery baselines, identity and secret management, durable distributed replay, data migration, observability, accessibility and native iOS | Approved SLOs measured under load; restore/replay drills; environment-specific security and data handling review; device and human acceptance evidence |
+| 6. Quality intelligence (planned) | Expand change-impact analytics, flaky test isolation, evidence-aware AI-assisted diagnosis and optional live model evaluation | Independently reviewed blind fault corpus, measured recall and precision, no false-pass conversion, privacy and human override controls |
+| 7. Distribution and adoption (planned) | Versioned packages, public release notes, example adapters, onboarding, contributor and integration guides | Reproducible package build, version compatibility and upgrade evidence; external pilot feedback and verified adoption where available |
+
+### Healthcare delivery priorities
+
+- **P0, standards and authorization:** bind FHIR resources to authorized R4 profiles and implementation guides; verify terminology, reference semantics, search and SMART/OAuth/OIDC token lifecycle. Use actual partner companion guides for X12 270/271, 276/277, 278, 820, 834, 835 and 837; add full interchange, 999/277CA acknowledgments and business-loop checks. Extend HL7 v2 through authorized interface engines, ADT events, orders and results. No claim of full standards conformance until validated against the applicable profiles and guides.
+- **P0, payer lifecycle:** model member eligibility, benefit and enrollment changes, provider/network and directory validation, claims submission/pricing/adjudication, prior authorization, appeals, premium payment, remittance and coordination of benefits. Add commercial, Medicaid and Medicare plan variants only with reviewed policy oracles. Use authorized NCPDP pharmacy implementation guides for pharmacy claim workflows.
+- **P0, data integrity and privacy:** verify end-to-end source/target mapping, financial ledger conservation, migration and reconciliation, duplicates, late/out-of-order events, tenant isolation, role and scope enforcement, audit integrity and sensitive-data-safe artifacts. Use invented or explicitly approved synthetic datasets; never import employer or patient records.
+- **P1, resilience and scale:** progress from owned-loopback k6 smoke to sandbox-specific load, spike, stress and soak tests using agreed thresholds; exercise retry, dead-letter, backpressure, failover, crash recovery, transactional inbox/outbox, restore and replay with observed durable state.
+- **P1, experience and accessibility:** exercise member/provider/admin portals, mobile web, native Android and authorized iOS apps; extend reviewed visual baselines, keyboard and assistive-technology checks, localization and human UAT.
+- **P1, compliance and release governance:** map applicable requirements to auditable test cases, environment and revision evidence, review and sign-off. Independent security, privacy, legal and compliance review is required for regulated deployment; synthetic test success alone is not HIPAA or other compliance certification.
+
+### Enterprise engineering acceptance gates
+
+| Gate | Current baseline | Planned target or decision |
+|---|---|---|
+| Requirement and technique coverage | Mandatory cases must have observed passes; skip/missing/fail does not earn credit | Expand traceability for every approved domain requirement; keep fail-closed promotion |
+| Code and mutation coverage | Existing scoped per-file thresholds and domain mutation gate | Instrument new code, extend mutation campaigns and report actual scope rather than inflate global coverage |
+| Contract/data quality | Local Pact and reference reconciliation | Partner sandbox contract verification, schema/version drift, data lineage and source-total checks |
+| Reliability/performance | Smoke thresholds and container/SQLite recovery tests | Agree p95/p99, error-rate, throughput, recovery time and recovery point targets per environment |
+| Security/privacy | Negative authorization checks, audit/SBOM and passive ZAP | Independent risk-based security testing, actual identity/scopes, encrypted transport/storage, PHI-safe logs and access review |
+| Delivery and reporting | Reusable CI, traceability, reports, installable tarball | Reproducible release, compatibility matrix, rollback protocol, reviewed provenance and independent pilot acceptance |
+
+Use [the healthcare interoperability guide at the verified PR #5 revision](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md) for exact fixture scope and integration backlog. Contributions are welcome in the form of independently reproducible defect reports, reviewed specs, adapters and evidence. Production integration requires authorization and agreed acceptance criteria before execution.
 
 ## Quick start
 
@@ -142,7 +197,7 @@ specs/                        channel-independent requirement/scenario declarati
 tests/local-web/              Playwright, accessibility, reliability, model-based exploration
 tests/local-api/              contracts, model-based and generated design cases
 tests/unit/                   domain/design/SDD/report assertions
-tests/enterprise/              core utilities, Pact, payer, trace tests
+tests/enterprise/              core utilities, Pact, payer, trace tests; interoperability on PR #5
 tests/infrastructure/         real PostgreSQL and Kafka checks
 tests/web/                    public TodoMVC
 tests/api/                    public API checks
@@ -166,7 +221,7 @@ Part of the accessibility oracle is inspired by [axe-core issue #5651](https://g
 
 ## Synthetic healthcare payer mock
 
-`npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md). Run `npm run test:healthcare:interop` for the additional mandatory enterprise scenarios and see [Healthcare interoperability and enterprise assurance](docs/HEALTHCARE_INTEROPERABILITY.md) for exact fixture profiles, evidence and production integration boundaries.
+`npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md). On the validated PR #5 branch, run `npm run test:healthcare:interop` for the 15 additional mandatory enterprise scenarios. See the [healthcare interoperability guide at the verified revision](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md) for exact fixture profiles, evidence and production integration boundaries. This command becomes available on main when PR #5 merges.
 
 ## Enterprise architecture and reference quality core
 
@@ -199,7 +254,7 @@ Keep full-suite execution as the release gate. Use the synthetic benchmark to ev
 - [Enterprise architecture and boundaries](docs/enterprise-architecture.md)
 - [Coverage and quality gates](docs/COVERAGE.md)
 - [Synthetic healthcare mock](docs/HEALTHCARE_MOCK.md)
-- [Healthcare interoperability and enterprise assurance](docs/HEALTHCARE_INTEROPERABILITY.md)
+- [Healthcare interoperability and enterprise assurance (verified PR #5 revision)](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md)
 - [Human UAT checklist](docs/UAT.md)
 - [Validation history](docs/VALIDATION.md)
 - [Architecture decision record](docs/adr/0001-enterprise-core.md)
