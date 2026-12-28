@@ -32,5 +32,17 @@
     "failingTests": [
       "ENT-013"
     ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/healthcare.mjs"
+    ],
+    "failingTests": [
+      "ENT-022",
+      "ENT-026",
+      "ENT-028",
+      "ENT-029",
+      "ENT-032"
+    ]
   }
 ]
