@@ -11,7 +11,7 @@ try{
   assert.equal(packed.length,1);
   writeFileSync(join(temp,'package.json'),'{"private":true,"type":"module"}');
   run(npm,['install','--ignore-scripts','--offline',join(temp,packed[0].filename)],temp);
-  assert.equal(run(process.execPath,['--input-type=module','-e',"import {reconcile, healthcareAccessDecision,openDurableOutbox,classifyFhirValidation} from '@unified-test-framework/quality-core'; const queue=openDurableOutbox(':memory:'); console.log(reconcile([],[]).ok && healthcareAccessDecision({}).allowed === false && queue.counts().pending===0 && classifyFhirValidation({httpStatus:503}).verdict==='blocked'); queue.close()"],temp).trim(),'true');
+  assert.equal(run(process.execPath,['--input-type=module','-e',"import {reconcile, healthcareAccessDecision,openDurableOutbox,classifyFhirValidation,assessSyntheticPatientSearch,verifyReleaseAttestation} from '@unified-test-framework/quality-core'; const queue=openDurableOutbox(':memory:'); console.log(reconcile([],[]).ok && healthcareAccessDecision({}).allowed === false && queue.counts().pending===0 && classifyFhirValidation({httpStatus:503}).verdict==='blocked' && assessSyntheticPatientSearch({},{patient:'TEST-P',resource:'Patient'}).ok===false && typeof verifyReleaseAttestation==='function'); queue.close()"],temp).trim(),'true');
   assert.match(run(process.execPath,[join(temp,'node_modules/@unified-test-framework/quality-core/cli.mjs'),'--help'],temp),/unified-quality/);
   const packageJson=JSON.parse(readFileSync(join(temp,'node_modules/@unified-test-framework/quality-core/package.json'),'utf8'));
   assert.equal(packageJson.version,'0.1.0');console.log('Packed package installed, imported and CLI started successfully');
