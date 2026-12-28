@@ -44,5 +44,25 @@
       "ENT-029",
       "ENT-032"
     ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/outbox.mjs"
+    ],
+    "failingTests": [
+      "ENT-036",
+      "ENT-048"
+    ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/assurance.mjs"
+    ],
+    "failingTests": [
+      "ENT-040",
+      "ENT-045",
+      "ENT-049",
+      "ENT-050"
+    ]
   }
 ]
