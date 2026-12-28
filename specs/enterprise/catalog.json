@@ -213,5 +213,170 @@
       "packages/quality-core/trace.mjs",
       "tests/enterprise/trace.test.mjs"
     ]
+  },
+  {
+    "id": "ENT-020",
+    "title": "FHIR synthetic collection resolves patient coverage claim and EOB",
+    "requirement": "REQ-HC-FHIR",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-021",
+    "title": "FHIR rejects malformed resources duplicate identities and invalid states",
+    "requirement": "REQ-HC-FHIR",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-022",
+    "title": "FHIR rejects dangling cross patient and mismatched insurance references",
+    "requirement": "REQ-HC-FHIR",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-023",
+    "title": "X12 synthetic transaction fragments cover payer transaction families",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-024",
+    "title": "X12 rejects malformed envelopes counts control numbers and nesting",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-025",
+    "title": "X12 eligibility and claim status pair correlation rejects unmatched traces",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-026",
+    "title": "X12 claims and remittance correlation catches missing surplus and duplicate claims",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-027",
+    "title": "HL7 ADT and ACK distinguish accept error and reject outcomes",
+    "requirement": "REQ-HC-HL7",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-028",
+    "title": "HL7 rejects invalid headers segments and acknowledgment correlation",
+    "requirement": "REQ-HC-HL7",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-029",
+    "title": "payer ledger detects offsetting financial discrepancies missing and unexpected rows",
+    "requirement": "REQ-HC-LEDGER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-030",
+    "title": "payer ledger rejects duplicate malformed and noninteger amounts",
+    "requirement": "REQ-HC-LEDGER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-031",
+    "title": "payer ledger reconciles bounded synthetic batches without order dependence",
+    "requirement": "REQ-HC-LEDGER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-032",
+    "title": "healthcare authorization matrix denies cross member and unassigned access with minimal audit",
+    "requirement": "REQ-HC-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-033",
+    "title": "cross format FHIR X12 and ledger reconciliation rejects disconnected evidence",
+    "requirement": "REQ-HC-CROSSWALK",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-034",
+    "title": "healthcare exchange HTTP and SQLite exercise durable replay rollback and outbox recovery",
+    "requirement": "REQ-HC-EXCHANGE-RESILIENCE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
   }
 ]
