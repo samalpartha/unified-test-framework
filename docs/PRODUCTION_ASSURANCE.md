@@ -74,3 +74,7 @@ Before adopting in an authorized production environment:
 3. Agree workload, p95/p99, RTO/RPO and availability targets; measure them under approved load, failure and restore conditions.
 4. Integrate all pipeline and human sign-off evidence with trusted provenance and independently reviewed promotion policy.
 5. Validate native iOS, assistive technology, human UAT, privacy, security and applicable compliance with actual approved environments.
+
+## Subsequent increment
+
+See [SMART-inspired access and signed release evidence](SMART_AND_SIGNED_RELEASE.md) for the next stacked feature, which adds a synthetic signed-token fixture and a multi-signer release verifier. The runner in this guide still uses a digest-only manifest; actual signing and production identity integration require independently trusted infrastructure.
