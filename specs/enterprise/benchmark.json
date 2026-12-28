@@ -64,5 +64,27 @@
       "ENT-049",
       "ENT-050"
     ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/smart.mjs"
+    ],
+    "failingTests": [
+      "ENT-054",
+      "ENT-058",
+      "ENT-061",
+      "ENT-062"
+    ]
+  },
+  {
+    "changed": [
+      "packages/quality-core/attestation.mjs"
+    ],
+    "failingTests": [
+      "ENT-065",
+      "ENT-067",
+      "ENT-069",
+      "ENT-070"
+    ]
   }
 ]
