@@ -16,3 +16,5 @@ The impact planner expects canonical, repository-relative POSIX paths.
 Unknown or ambiguous changed paths (including traversal, drive-qualified paths,
 backslashes, or empty segments) trigger the full catalog rather than an
 optimistically partial test run. A catalog prefix may end in one slash.
+
+The healthcare utilities expose bounded synthetic FHIR graph checks, X12 and HL7 acknowledgment correlation, payer ledger reconciliation, cross-format fixture checks and a minimal access-policy oracle. They are not full standards validators, clinical rules or production authorization. See the repository healthcare interoperability guide for exact scope.
