@@ -14,7 +14,7 @@ An MIT-licensed, specification-driven quality engineering reference framework fo
 
 ## Project status
 
-Snapshot: December 27, 2026 (US Eastern time). Green CI is evidence for the exact tested revision, not independent adoption, production certification or a promise of regulatory compliance.
+Snapshot: December 28, 2026 (US Eastern time). Green CI is evidence for the exact tested revision, not independent adoption, production certification or a promise of regulatory compliance.
 
 | Milestone | State at snapshot | Evidence |
 |---|---|---|
@@ -22,8 +22,10 @@ Snapshot: December 27, 2026 (US Eastern time). Green CI is evidence for the exac
 | Fail-closed reconciliation, test impact selection and dependency remediation | Merged into main | [PR #3](https://github.com/samalpartha/unified-test-framework/pull/3), [full run #64](https://github.com/samalpartha/unified-test-framework/actions/runs/52217096081) |
 | CI supply-chain hardening | CI-validated, pending merge at snapshot | [PR #4](https://github.com/samalpartha/unified-test-framework/pull/4), [full run #67](https://github.com/samalpartha/unified-test-framework/actions/runs/52217639828) |
 | Healthcare interoperability and enterprise assurance extension | CI-validated, pending merge at snapshot | [PR #5](https://github.com/samalpartha/unified-test-framework/pull/5), [full run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002) |
+| Durable production assurance reference | CI-validated, pending merge | [PR #6](https://github.com/samalpartha/unified-test-framework/pull/6), [all-options run #75](https://github.com/samalpartha/unified-test-framework/actions/runs/52230809378): 50/50 enterprise, 11/11 jobs |
+| SMART-inspired access and signed release evidence | Implemented on stacked feature branch; hosted validation tracked in its PR | [SMART and signed release guide](docs/SMART_AND_SIGNED_RELEASE.md); 70-case catalog |
 
-The main branch provides the 19-case enterprise baseline. PR #5 adds 15 mandatory healthcare cases for a 34-case enterprise catalog; until the PR merges, use the PR branch for those new capabilities. PR #4 independently migrates seven GitHub Actions to Node.js 24, pins 45 references to full commit SHAs and disables persisted checkout credentials across 11 jobs. Neither pending set is represented as already merged.
+The main branch provides the 19-case enterprise baseline. PR #5 adds 15 mandatory healthcare cases for a 34-case enterprise catalog; until the PR merges, use the PR branch for those new capabilities. PR #4 independently migrates seven GitHub Actions to Node.js 24, pins 45 references to full commit SHAs and disables persisted checkout credentials across 11 jobs. PR #6 extends PR #5 to 50 cases, and the next stacked feature adds 20 further mandatory cases (70 total). These pending changes are not represented as already merged.
 
 ## Architecture
 
@@ -47,13 +49,14 @@ The diagram is a logical view, not a claim that every runner targets every servi
 | Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
 | Healthcare payer reference suite (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
 | Healthcare interoperability extension (PR #5, validated) | FHIR resource graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
+| SMART-inspired access and signed release reference (stacked feature) | Pinned RSA verification, exact patient/read/search isolation, explicit single-page response checks, Ed25519 multi-signer artifact evidence verification; synthetic only |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
 | Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, failure taxonomy, correlated traces, offline AI-output checks |
 | Delivery and evidence | GitHub Actions, reusable workflow, local Docker/Compose, tarball installation smoke check, Allure and raw artifacts |
 
 ## Validation evidence
 
-The most recent full regression of the healthcare feature branch at commit [`c9d4682`](https://github.com/samalpartha/unified-test-framework/commit/c9d4682d37126189fb689ea8659ab33e1a4dc9bb) passed all **11 CI jobs**, with 19 non-expired artifacts at the time of verification. The standard PR run passed all 8 executed jobs; 3 optional jobs were excluded. The main baseline and the independent CI-hardening branch were also validated using all 11 jobs (runs #64 and #67).
+The historical full regression of the healthcare feature branch at commit [`c9d4682`](https://github.com/samalpartha/unified-test-framework/commit/c9d4682d37126189fb689ea8659ab33e1a4dc9bb) passed all **11 CI jobs**, with 19 non-expired artifacts at the time of verification. The standard PR run passed all 8 executed jobs; 3 optional jobs were excluded. The main baseline and the independent CI-hardening branch were also validated using all 11 jobs (runs #64 and #67).
 
 | Verified scope | Observed result on the tested feature branch |
 |---|---:|
@@ -82,7 +85,13 @@ These are scoped results, not whole-repository coverage, a penetration-test cert
 
 On the stacked production-assurance feature branch (based on PR #5), 16 additional mandatory enterprise scenarios extend the catalog to 50. This increment adds reusable SQLite leases/retry/dead-letter and process contention checks, a fail-closed profile-validator adapter and owned HTTP FHIR validation fixture, an independently verified identity-context scope oracle, and revision/run-bound enterprise evidence integrity checking. Run `npm run test:roadmap` on this branch; see [Production-oriented assurance reference](docs/PRODUCTION_ASSURANCE.md) for setup, exact coverage and trust boundaries.
 
-These additions address local reference foundations for roadmap phases 4 and 5. Real standards conformance, external partner/identity integrations, production performance and recovery, live AI evaluation, independently trusted attestations and external adoption are still planned. No production certification is implied.
+PR #6 [extended run #75](https://github.com/samalpartha/unified-test-framework/actions/runs/52230809378) verified 50/50 mandatory enterprise scenarios and all 11 CI jobs, with 100% line and function coverage and 99.03% branches across eight modules. The independent enterprise artifact gate passed.
+
+## Roadmap progress: signed access and release evidence
+
+The next stacked feature implements 20 additional mandatory scenarios for a total catalog of 70: signed synthetic SMART-style read/search access, strict token lifecycle and key rotation, isolation and complete single-page search-response oracles, plus independent pinned Ed25519 release-signature checks against actual artifact bytes. Run `npm run test:smart` and `npm run test:attestation`. See [SMART and signed release evidence](docs/SMART_AND_SIGNED_RELEASE.md) for scope, local results, setup and remaining requirements.
+
+These additions address local reference foundations for roadmap phases 4 and 5. Real standards conformance, external partner/identity integrations, production performance and recovery, live AI evaluation, independently trusted production attestations and external adoption remain planned. No production certification is implied.
 
 ## Roadmap
 
@@ -93,8 +102,8 @@ The roadmap is prioritized by risk, dependency and evidence readiness rather tha
 | 1. Foundation (complete) | Specification-driven Web/API/mobile execution, deterministic data and test-design utilities, standard reporting, PR CI, coverage and mutation | Reproducible full suites, requirement and technique gates, zero false-pass on missing observations |
 | 2. Enterprise core (complete) | Pact, PostgreSQL/Kafka/SQLite, synthetic payer rules, retry/replay/idempotency, test selection, tracing, SBOM and installable quality-core | 19-case baseline gate and reproducible container integration |
 | 3. Reliability and interoperability (validated PRs #4/#5) | Immutable action pins, Node.js 24 action runtimes, wider healthcare fixture coverage, transactional outbox and cross-format reconciliation | 11/11 jobs per feature branch, 34 enterprise cases for PR #5, artifact-backed coverage and negative scenarios; review and merge pending at snapshot |
-| 4. Healthcare standards and payer adapters (next) | Authorized FHIR profile/terminology validation, SMART/OAuth scope tests, full X12 and HL7 adapters, NCPDP and partner-specific contracts | Approved implementation guides and sandbox; positive and negative conformance corpus; correlation, acknowledgments, authorization, reconciliation and error recovery observed |
-| 5. Production-grade enterprise assurance (next) | Workload and disaster recovery baselines, identity and secret management, durable distributed replay, data migration, observability, accessibility and native iOS | Approved SLOs measured under load; restore/replay drills; environment-specific security and data handling review; device and human acceptance evidence |
+| 4. Healthcare standards and payer adapters (reference implemented, sandbox next) | Authorized FHIR profile/terminology validation, SMART/OAuth scope tests, full X12 and HL7 adapters, NCPDP and partner-specific contracts | Approved implementation guides and sandbox; positive and negative conformance corpus; correlation, acknowledgments, authorization, reconciliation and error recovery observed |
+| 5. Production-grade enterprise assurance (reference implemented, deployment validation next) | Workload and disaster recovery baselines, identity and secret management, durable distributed replay, data migration, observability, accessibility and native iOS | Approved SLOs measured under load; restore/replay drills; environment-specific security and data handling review; device and human acceptance evidence |
 | 6. Quality intelligence (planned) | Expand change-impact analytics, flaky test isolation, evidence-aware AI-assisted diagnosis and optional live model evaluation | Independently reviewed blind fault corpus, measured recall and precision, no false-pass conversion, privacy and human override controls |
 | 7. Distribution and adoption (planned) | Versioned packages, public release notes, example adapters, onboarding, contributor and integration guides | Reproducible package build, version compatibility and upgrade evidence; external pilot feedback and verified adoption where available |
 
@@ -263,6 +272,7 @@ Keep full-suite execution as the release gate. Use the synthetic benchmark to ev
 - [Healthcare interoperability and enterprise assurance (verified PR #5 revision)](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md)
 - [Human UAT checklist](docs/UAT.md)
 - [Production-oriented assurance reference](docs/PRODUCTION_ASSURANCE.md)
+- [SMART-inspired authorization and signed release evidence](docs/SMART_AND_SIGNED_RELEASE.md)
 - [Validation history](docs/VALIDATION.md)
 - [Architecture decision record](docs/adr/0001-enterprise-core.md)
 - [Quality-core package](packages/quality-core/README.md)
