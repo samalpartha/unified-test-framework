@@ -71,3 +71,25 @@ completed the passive scan against the synthetic loopback demo: 64 passed rules,
 application and Cross-Origin Embedder Policy). The follow-up adds restrictive
 Permissions Policy and cross-origin isolation headers with regression assertions.
 The deliberately retained no-store policy prevents caching synthetic session responses.
+
+
+## Fail-closed core, CI modernization and healthcare interoperability (December 27, 2026, US Eastern)
+
+This section records three separate revisions. Do not attribute feature-branch results to main until their corresponding changes merge.
+
+| Revision | Status at snapshot | Verification |
+|---|---|---|
+| [PR #3](https://github.com/samalpartha/unified-test-framework/pull/3) | Merged | [Run #64](https://github.com/samalpartha/unified-test-framework/actions/runs/52217096081): 11/11 jobs; three moderate dependency findings remediated; zero audit findings observed |
+| [PR #4](https://github.com/samalpartha/unified-test-framework/pull/4) | Open, CI validated | [Run #67](https://github.com/samalpartha/unified-test-framework/actions/runs/52217639828): 11/11 jobs after Node.js 24 action migration, immutable SHA pins and disabled persisted checkout credentials |
+| [PR #5](https://github.com/samalpartha/unified-test-framework/pull/5) | Open, CI validated | [Run #68](https://github.com/samalpartha/unified-test-framework/actions/runs/52224107349): 8/8 executed jobs; [Run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002): 11/11 jobs on commit [`c9d4682`](https://github.com/samalpartha/unified-test-framework/commit/c9d4682d37126189fb689ea8659ab33e1a4dc9bb) |
+
+**PR #5 observed evidence:** 34/34 enterprise scenarios, including 15 new healthcare interoperability cases, 76/76 cross-browser, 5/5 Android, 7 public checks passed with 1 opt-in APK check skipped, 51/51 existing scoped domain mutants killed, zero audit findings, real PostgreSQL and Kafka tests, k6 smoke thresholds, Pact and package tarball smoke passed. Passive ZAP: 66 passes, 0 failed rules, 2 warnings (non-storable content and modern web application detection). 19 non-expired artifacts were listed at verification, including consolidated Allure and enterprise evidence. The 34-case gate includes actual observed pass/fail evidence, not a count of assertions.
+
+| Instrumented scope | Lines | Branches | Functions | Statements |
+|---|---:|---:|---:|---:|
+| Six enterprise core modules | 100% | 98.54% | 100% | 100% |
+| healthcare.mjs | 100% | 98.62% | 100% | 100% |
+
+Eight deliberately seeded healthcare oracle faults (duplicate identity, cross-patient reference, EDI control mismatch, EDI correlation, rejected ACK, unbalanced row, cross-member access and disconnected ledger identity) triggered assertion failures in isolated local copies. This targeted experiment is not a full mutation campaign or independently replicated result. The advisory selection benchmark detected 11/11 seeded failing-test occurrences across five constructed cases, selecting 131 of 170 executions (22.94% fewer selections; no measured elapsed-time or actual production defect-recall claim).
+
+See the [exact healthcare fixture profiles and backlog](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md). No real PHI, insurer policies, production endpoints, licensed full guides, native iOS execution, independent adoption or human UAT were validated. Results remain scoped to synthetic reference tests and specific CI revisions.
