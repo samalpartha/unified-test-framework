@@ -557,5 +557,233 @@
       "scripts/enterprise.mjs",
       "packages/quality-core/quality.mjs"
     ]
+  },
+  {
+    "id": "ENT-051",
+    "title": "synthetic SMART policy rejects untrusted identifiers weak and private keys and malformed rotation",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-052",
+    "title": "signed synthetic SMART access token grants exact patient resource read and search scopes",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-053",
+    "title": "synthetic SMART rejects malformed and noncanonical token encodings without echoing input",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-054",
+    "title": "synthetic SMART rejects algorithm substitution unknown key and altered signatures",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-055",
+    "title": "synthetic SMART enforces signed issuer audience client and synthetic identity binding",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-056",
+    "title": "synthetic SMART blocks expired not-yet-active excessive and revoked token lifetimes",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-057",
+    "title": "synthetic SMART enforces key rotation overlap retirement and policy snapshot",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-058",
+    "title": "synthetic SMART rejects unsupported wildcard scopes and cross tenant or patient requests",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-059",
+    "title": "patient search oracle accepts complete isolated searchsets including zero matches",
+    "requirement": "REQ-SMART-SEARCH",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-060",
+    "title": "patient search oracle blocks malformed incomplete and paginated evidence",
+    "requirement": "REQ-SMART-SEARCH",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-061",
+    "title": "patient search oracle rejects duplicate identities malformed entries and cross patient resources",
+    "requirement": "REQ-SMART-SEARCH",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-062",
+    "title": "owned loopback FHIR route separates authentication failure authorization denial and safe response",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-063",
+    "title": "release attestation verifies independent signatures and exact artifact digests",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-064",
+    "title": "release attestation rejects malformed policy and duplicate or invalid public signer keys",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-065",
+    "title": "release attestation rejects invalid and ambiguous manifest structures",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-066",
+    "title": "release attestation blocks replays against wrong revision environment run and freshness",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-067",
+    "title": "release attestation blocks missing duplicate unexpected malformed and forged signatures",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-068",
+    "title": "release attestation enforces signer activation and retirement at sign-off and review",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-069",
+    "title": "release attestation requires complete artifact set and blocks modified bytes even with valid signatures",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-070",
+    "title": "release attestation fails closed even when signers approve failing flaky missing or unknown evidence",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
   }
 ]
