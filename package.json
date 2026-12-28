@@ -81,6 +81,9 @@
   },
   "overrides": {
     "minimatch": "11.0.28",
-    "qs": "6.17.2"
+    "qs": "6.17.2",
+    "test-exclude": {
+      "glob": "15.0.17"
+    }
   }
 }

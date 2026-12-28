@@ -1,9 +1,17 @@
 import { isDeepStrictEqual } from 'node:util';
 
 export function reconcile(source, target, { key = 'id', fields, amount } = {}) {
+  if (typeof key !== 'string' || !key) throw Error('Invalid reconciliation key');
+  if (fields !== undefined && (!Array.isArray(fields) || !fields.length ||
+      Array.from(fields).some(field => typeof field !== 'string' || !field) ||
+      new Set(fields).size !== fields.length)) throw Error('Invalid reconciliation fields');
+  if (amount !== undefined && (typeof amount !== 'string' || !amount)) throw Error('Invalid amount field');
   const index = rows => {
+    if (!Array.isArray(rows)) throw Error('Reconciliation input must be an array');
     const map = new Map();
     for (const row of rows) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) throw Error('Invalid reconciliation row');
+      if (!Object.hasOwn(row,key)) throw Error('Missing or duplicate reconciliation key');
       const id = row[key];
       if (id == null || id === '' || map.has(id)) throw Error('Missing or duplicate reconciliation key');
       map.set(id, row);
@@ -16,12 +24,15 @@ export function reconcile(source, target, { key = 'id', fields, amount } = {}) {
     if (!b.has(id)) { missing.push(id); continue; }
     const actual = b.get(id);
     for (const field of fields ?? [...new Set([...Object.keys(expected), ...Object.keys(actual)])]) {
-      if (!isDeepStrictEqual(expected[field], actual[field])) changed.push({id, field});
+      // An explicitly requested field must exist on both rows, even when both values
+      // would otherwise read as undefined. Inherited data is not row evidence.
+      if (!Object.hasOwn(expected,field) || !Object.hasOwn(actual,field) ||
+          !isDeepStrictEqual(expected[field], actual[field])) changed.push({id, field});
     }
   }
   for (const id of b.keys()) if (!a.has(id)) unexpected.push(id);
   const sum = rows => rows.reduce((n,r) => {
-    if (!Number.isSafeInteger(r[amount]) || !Number.isSafeInteger(n+r[amount])) throw Error('Amounts must be safe integer minor units');
+    if (!Object.hasOwn(r,amount) || !Number.isSafeInteger(r[amount]) || !Number.isSafeInteger(n+r[amount])) throw Error('Amounts must be safe integer minor units');
     return n+r[amount];
   },0);
   const totals = amount ? {source:sum(source), target:sum(target)} : undefined;

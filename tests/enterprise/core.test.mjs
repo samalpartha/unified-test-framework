@@ -24,6 +24,22 @@ test('reconciliation detects row, field, surplus and monetary discrepancies',()=
   assert.throws(()=>reconcile([{id:null}],[]),/Missing/);
   assert.throws(()=>reconcile([{id:'a',cents:1.2}],[],{amount:'cents'}),/integer/);
   assert.equal(reconcile(a,[{id:'a',cents:10,x:2},{id:'b',cents:5}],{fields:['cents']}).ok,true);
+  // Missing columns are distinct from present columns whose value is undefined.
+  assert.deepEqual(reconcile([{id:'a',x:undefined}],[{id:'a'}]).changed,[{id:'a',field:'x'}]);
+  assert.deepEqual(reconcile([{id:'a'}],[{id:'a',x:undefined}]).changed,[{id:'a',field:'x'}]);
+  assert.deepEqual(reconcile([{id:'a'}],[{id:'a'}],{fields:['x']}).changed,[{id:'a',field:'x'}]);
+  assert.equal(reconcile([{id:'a',x:undefined}],[{id:'a',x:undefined}],{fields:['x']}).ok,true);
+  assert.throws(()=>reconcile([{id:'a',x:1}],[{id:'a',x:2}],{fields:[]}),/fields/);
+  assert.throws(()=>reconcile(a,a,{fields:'cents'}),/fields/);
+  assert.throws(()=>reconcile(a,a,{fields:['cents','cents']}),/fields/);
+  assert.throws(()=>reconcile([Object.create({id:'a'})],[]),/key/);
+  assert.throws(()=>reconcile([{id:'a',cents:10}],[Object.assign(Object.create({cents:10}),{id:'a'})],{amount:'cents'}),/integer/);
+  assert.throws(()=>reconcile([{id:'a',cents:Number.MAX_SAFE_INTEGER},{id:'b',cents:1}],[],{amount:'cents'}),/integer/);
+  assert.throws(()=>reconcile([null],[]),/row/);
+  assert.throws(()=>reconcile({},[]),/array/);
+  assert.throws(()=>reconcile(a,a,{key:''}),/key/);
+  assert.throws(()=>reconcile(a,a,{amount:''}),/amount/);
+  assert.throws(()=>reconcile(a,a,{fields:Array(1)}),/fields/);
 });
 test('synthetic FHIR subset validates reference and fields',()=>{
   assert.deepEqual(validateFhirSubset({resourceType:'Coverage',id:'c',status:'active',beneficiary:{reference:'Patient/p'}}),[]);
@@ -41,9 +57,18 @@ test('synthetic X12 envelope detects invalid count, control, type and nesting',(
 test('impact planner always includes mandatory tests and fails open on unknown paths',()=>{
   assert.deepEqual(selectTests(catalog,['data/x']),{fallback:false,selected:['BVT','DB'],excluded:['API']});
   for(const paths of [[],['data/x','unknown']])assert.equal(selectTests(catalog,paths).selected.length,3);
-  assert.throws(()=>selectTests(catalog,[3]));assert.throws(()=>validateCatalog([]));
+  // Ambiguous paths must not result in a partial selection.
+  for(const path of ['data/../api/x','data/./x','data//x','data/','data\\x','C:/data/x','/data/x']) {
+    assert.deepEqual(selectTests(catalog,[path]),{fallback:true,selected:['BVT','DB','API'],excluded:[]},path);
+  }
+  assert.throws(()=>selectTests(catalog,[3]));assert.throws(()=>selectTests(catalog,Array(1)));assert.throws(()=>validateCatalog([{...catalog[0],paths:Array(1)}]));assert.throws(()=>validateCatalog([]));
   assert.throws(()=>validateCatalog([...catalog,catalog[0]]));
-  assert.throws(()=>validateCatalog([{...catalog[0],paths:['../bad']}]));
+  for(const path of ['../bad','/data','data//x','data/./x','data\\x','C:/data']) {
+    assert.throws(()=>validateCatalog([{...catalog[0],paths:[path]}]));
+  }
+  assert.equal(selectTests([{...catalog[0],paths:['demo/']}],['demo/x']).fallback,false);
+  assert.equal(selectTests(catalog,['data/a..b']).fallback,false);
+  assert.equal(selectTests(catalog,['']).fallback,true);
 });
 test('requirement report gates skipped, missing, failed and duplicate evidence',()=>{
   const good=catalog.map(t=>({id:t.id,status:'passed'}));
