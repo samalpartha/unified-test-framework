@@ -6,3 +6,5 @@ export * from './trace.mjs';
 export * from './healthcare.mjs';
 export * from './outbox.mjs';
 export * from './assurance.mjs';
+export * from './smart.mjs';
+export * from './attestation.mjs';
