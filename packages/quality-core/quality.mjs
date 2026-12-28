@@ -1,17 +1,21 @@
+// Reject ambiguous paths instead of treating them as a known file prefix.
+const canonicalPath = path => typeof path === 'string' && path.length > 0 &&
+  !/[\\:\u0000-\u001f\u007f]/.test(path) &&
+  path.split('/').every(part => part && part !== '.' && part !== '..');
 export function validateCatalog(catalog) {
   if(!Array.isArray(catalog)||!catalog.length) throw Error('Catalog must contain tests');
   const ids=new Set();
   for(const t of catalog) {
-    if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||typeof t.requirement!=='string'||!t.requirement||!Array.isArray(t.paths)||!t.paths.length||t.paths.some(p=>typeof p!=='string'||!p||p.startsWith('/')||p.includes('..'))||!Number.isInteger(t.risk)||t.risk<1||t.risk>5||typeof t.mandatory!=='boolean') throw Error('Invalid or duplicate catalog entry');
+    if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||typeof t.requirement!=='string'||!t.requirement||!Array.isArray(t.paths)||!t.paths.length||Array.from(t.paths).some(p=>typeof p!=='string'||!canonicalPath(p.endsWith('/')?p.slice(0,-1):p))||!Number.isInteger(t.risk)||t.risk<1||t.risk>5||typeof t.mandatory!=='boolean') throw Error('Invalid or duplicate catalog entry');
     ids.add(t.id);
   }
   return catalog;
 }
 export function selectTests(catalog, changed = []) {
   validateCatalog(catalog);
-  if(!Array.isArray(changed)||changed.some(p=>typeof p!=='string')) throw Error('Changed paths must be strings');
+  if(!Array.isArray(changed)||Array.from(changed).some(p=>typeof p!=='string')) throw Error('Changed paths must be strings');
   const matches=(t,p)=>t.paths.some(prefix=>p===prefix||p.startsWith(prefix.endsWith('/')?prefix:prefix+'/'));
-  const fallback=!changed.length||changed.some(p=>!catalog.some(t=>matches(t,p)));
+  const fallback=!changed.length||changed.some(p=>!canonicalPath(p)||!catalog.some(t=>matches(t,p)));
   const selected=catalog.filter(t=>fallback||t.mandatory||changed.some(p=>matches(t,p))).sort((a,b)=>b.risk-a.risk||a.id.localeCompare(b.id));
   return {fallback,selected:selected.map(t=>t.id),excluded:catalog.filter(t=>!selected.includes(t)).map(t=>t.id)};
 }

@@ -6,3 +6,13 @@ plan change-aware test runs, and gate requirements on observed outcomes.
 
 Run `npm pack` in this directory, then install the tarball in an isolated project.
 Registry publication is not required. See repository docs for limitations and examples.
+
+Reconciliation accepts arrays of objects with their own reconciliation key.
+When selecting explicit fields, provide a nonempty list of unique names; a
+missing field on either matched row is a discrepancy, even if the other value
+is undefined. Monetary totals require own safe-integer minor-unit fields.
+
+The impact planner expects canonical, repository-relative POSIX paths.
+Unknown or ambiguous changed paths (including traversal, drive-qualified paths,
+backslashes, or empty segments) trigger the full catalog rather than an
+optimistically partial test run. A catalog prefix may end in one slash.
