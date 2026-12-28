@@ -18,3 +18,5 @@ backslashes, or empty segments) trigger the full catalog rather than an
 optimistically partial test run. A catalog prefix may end in one slash.
 
 The healthcare utilities expose bounded synthetic FHIR graph checks, X12 and HL7 acknowledgment correlation, payer ledger reconciliation, cross-format fixture checks and a minimal access-policy oracle. They are not full standards validators, clinical rules or production authorization. See the repository healthcare interoperability guide for exact scope.
+
+The production-assurance reference exposes `openDurableOutbox`, `classifyFhirValidation`, `runProfileAssurance`, `healthcareScopeDecision`, `assessReleaseEvidence` and `verifyEnterpriseEvidence`. The SQLite outbox persists synthetic identifiers and digests, not payloads; delivery is at least once. Validator and verified identity context adapters require independently authorized sources. Evidence digests are integrity checks, not signatures. See the repository production-assurance guide for trust boundaries.
