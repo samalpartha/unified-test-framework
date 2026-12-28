@@ -78,6 +78,12 @@ Evidence: [main baseline full run #64](https://github.com/samalpartha/unified-te
 
 These are scoped results, not whole-repository coverage, a penetration-test certificate or production readiness certification. The two ZAP warnings concern non-storable content and modern web application detection. No native iOS execution, human UAT sign-off, production-scale performance, full FHIR/X12/HL7 conformance, live LLM evaluation or independent downstream adoption has been demonstrated.
 
+## Roadmap progress: production assurance increment
+
+On the stacked production-assurance feature branch (based on PR #5), 16 additional mandatory enterprise scenarios extend the catalog to 50. This increment adds reusable SQLite leases/retry/dead-letter and process contention checks, a fail-closed profile-validator adapter and owned HTTP FHIR validation fixture, an independently verified identity-context scope oracle, and revision/run-bound enterprise evidence integrity checking. Run `npm run test:roadmap` on this branch; see [Production-oriented assurance reference](docs/PRODUCTION_ASSURANCE.md) for setup, exact coverage and trust boundaries.
+
+These additions address local reference foundations for roadmap phases 4 and 5. Real standards conformance, external partner/identity integrations, production performance and recovery, live AI evaluation, independently trusted attestations and external adoption are still planned. No production certification is implied.
+
 ## Roadmap
 
 The roadmap is prioritized by risk, dependency and evidence readiness rather than calendar commitments. Planned entries are proposed engineering targets, not completed features. Each phase ends with objective acceptance criteria; a failed or missing mandatory gate blocks promotion.
@@ -256,6 +262,7 @@ Keep full-suite execution as the release gate. Use the synthetic benchmark to ev
 - [Synthetic healthcare mock](docs/HEALTHCARE_MOCK.md)
 - [Healthcare interoperability and enterprise assurance (verified PR #5 revision)](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md)
 - [Human UAT checklist](docs/UAT.md)
+- [Production-oriented assurance reference](docs/PRODUCTION_ASSURANCE.md)
 - [Validation history](docs/VALIDATION.md)
 - [Architecture decision record](docs/adr/0001-enterprise-core.md)
 - [Quality-core package](packages/quality-core/README.md)
