@@ -30,6 +30,10 @@ The same seed creates the same identifiers, and each session owns its claim stor
 
 Run `npm run test:healthcare`, `npm run test:uat`, `npm run test:contract` and `npm run test:coverage`. Data creation and mock calls are available through the local HTTP interface for additional Web, Mobilewright or other consumer test adapters.
 
+## Interoperability extension
+
+Run `npm run test:healthcare:interop` for the synthetic FHIR graph, X12 correlation, HL7 v2 acknowledgment, cross-format ledger, access policy and durable exchange scenarios. See [Healthcare interoperability and enterprise assurance](HEALTHCARE_INTEROPERABILITY.md) for the exact executable scope and limitations.
+
 ## Expansion priorities
 
 For actual authorized payer systems, define contracts with the service owners, integrate approved synthetic members and claims, implement environment-specific access controls, and test EDI 270/271, 276/277, 837/835, FHIR profiles, claim pricing, coordination of benefits, enrollment, appeals, accessibility, reconciliation, and PHI redaction in logs. Production coverage requires source instrumentation and approved test environments. This sandbox does not substitute for these workflows or for compliance review.
