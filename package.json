@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "One test framework for Web (Playwright), API (Playwright request) and Mobile (Mobilewright)",
+  "description": "Specification-driven enterprise quality engineering for web, API, native mobile, data, resilience, healthcare payer interoperability and evidence-based CI.",
   "scripts": {
     "test": "playwright test -c playwright.config.ts --project=web --project=api",
     "test:web": "playwright test -c playwright.config.ts --project=web",
