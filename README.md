@@ -32,7 +32,7 @@ The diagram is a logical view, not a claim that every runner targets every servi
 | Security and privacy | Authorization-negative checks, isolation, security headers, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
 | Performance and resilience | k6 smoke/load/spike/stress/soak, retries, transport errors, idempotency, restore/reconciliation |
 | Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
-| Healthcare reference suite | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
+| Healthcare reference suite | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; FHIR graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
 | Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, failure taxonomy, correlated traces, offline AI-output checks |
 | Delivery and evidence | GitHub Actions, reusable workflow, local Docker/Compose, tarball installation smoke check, Allure and raw artifacts |
@@ -166,7 +166,7 @@ Part of the accessibility oracle is inspired by [axe-core issue #5651](https://g
 
 ## Synthetic healthcare payer mock
 
-`npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md).
+`npm run test:healthcare` exercises an isolated, fictional mock service with seed-based test data, JSON Schema contracts, eligibility, network, prior authorization, claim lifecycle and idempotency. See [Synthetic healthcare payer reference suite](docs/HEALTHCARE_MOCK.md). Run `npm run test:healthcare:interop` for the additional mandatory enterprise scenarios and see [Healthcare interoperability and enterprise assurance](docs/HEALTHCARE_INTEROPERABILITY.md) for exact fixture profiles, evidence and production integration boundaries.
 
 ## Enterprise architecture and reference quality core
 
@@ -199,6 +199,7 @@ Keep full-suite execution as the release gate. Use the synthetic benchmark to ev
 - [Enterprise architecture and boundaries](docs/enterprise-architecture.md)
 - [Coverage and quality gates](docs/COVERAGE.md)
 - [Synthetic healthcare mock](docs/HEALTHCARE_MOCK.md)
+- [Healthcare interoperability and enterprise assurance](docs/HEALTHCARE_INTEROPERABILITY.md)
 - [Human UAT checklist](docs/UAT.md)
 - [Validation history](docs/VALIDATION.md)
 - [Architecture decision record](docs/adr/0001-enterprise-core.md)
