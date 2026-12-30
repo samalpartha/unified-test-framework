@@ -1,0 +1,217 @@
+[
+  {
+    "id": "ENT-001",
+    "title": "synthetic data is repeatable, unique, boundary checked",
+    "requirement": "REQ-ENT-DATA",
+    "risk": 5,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/data.mjs",
+      "tests/enterprise/integration.test.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-002",
+    "title": "reconciliation detects row, field, surplus and monetary discrepancies",
+    "requirement": "REQ-ENT-DATA",
+    "risk": 5,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/data.mjs",
+      "tests/enterprise/integration.test.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-003",
+    "title": "synthetic FHIR subset validates reference and fields",
+    "requirement": "REQ-ENT-INTEROP",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/data.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-004",
+    "title": "synthetic X12 envelope detects invalid count, control, type and nesting",
+    "requirement": "REQ-ENT-INTEROP",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/data.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-005",
+    "title": "impact planner always includes mandatory tests and fails open on unknown paths",
+    "requirement": "REQ-ENT-INTELLIGENCE",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/quality.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-006",
+    "title": "requirement report gates skipped, missing, failed and duplicate evidence",
+    "requirement": "REQ-ENT-INTELLIGENCE",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/quality.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-007",
+    "title": "benchmark exposes missed seeded defects rather than hiding them",
+    "requirement": "REQ-ENT-INTELLIGENCE",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/quality.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-008",
+    "title": "failure taxonomy never converts failures to passes",
+    "requirement": "REQ-ENT-INTELLIGENCE",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/quality.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-009",
+    "title": "plugin adapter registry supports async execution and rejects duplicates",
+    "requirement": "REQ-ENT-EXTENSIBILITY",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/quality.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-010",
+    "title": "transient retries are bounded and nontransient errors fail immediately",
+    "requirement": "REQ-ENT-RESILIENCE",
+    "risk": 5,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/resilience.mjs",
+      "tests/enterprise/integration.test.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-011",
+    "title": "event consumer handles concurrent duplicates, order, retries and dead letter",
+    "requirement": "REQ-ENT-EVENTS",
+    "risk": 3,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/resilience.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-012",
+    "title": "privacy redaction is recursive and evaluation checks bad citations and leakage",
+    "requirement": "REQ-ENT-PRIVACY",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/resilience.mjs",
+      "tests/enterprise/core.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-013",
+    "title": "actual SQLite constraints, ETL reconciliation, rollback and backup restoration",
+    "requirement": "REQ-ENT-DATA",
+    "risk": 5,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/data.mjs",
+      "tests/enterprise/integration.test.mjs",
+      "tests/enterprise/integration.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-014",
+    "title": "loopback service virtualization, fault recovery, idempotency and authorization",
+    "requirement": "REQ-ENT-RESILIENCE",
+    "risk": 5,
+    "mandatory": false,
+    "paths": [
+      "packages/quality-core/resilience.mjs",
+      "tests/enterprise/integration.test.mjs",
+      "tests/enterprise/integration.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-015",
+    "title": "Pact consumer mock and independent provider verification",
+    "requirement": "REQ-ENT-CONTRACT",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "tests/enterprise/pact.test.mjs",
+      "contracts",
+      "tests/enterprise/pact.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-016",
+    "title": "synthetic benefit financial invariants and rounding",
+    "requirement": "REQ-ENT-PAYER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/payer.mjs",
+      "tests/enterprise/payer.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-017",
+    "title": "synthetic enrollment rejects invalid dates, overlap and duplicate events",
+    "requirement": "REQ-ENT-PAYER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/payer.mjs",
+      "tests/enterprise/payer.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-018",
+    "title": "synthetic appeal and pharmacy decision state boundaries",
+    "requirement": "REQ-ENT-PAYER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/payer.mjs",
+      "tests/enterprise/payer.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-019",
+    "title": "correlated trace evidence preserves errors without sensitive payloads",
+    "requirement": "REQ-ENT-OBSERVABILITY",
+    "risk": 4,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/trace.mjs",
+      "tests/enterprise/trace.test.mjs"
+    ]
+  }
+]

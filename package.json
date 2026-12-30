@@ -1,18 +1,56 @@
 {
   "name": "unified-test-framework",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "description": "One test framework for Web (Playwright), API (Playwright request) and Mobile (Mobilewright)",
+  "description": "Specification-driven enterprise quality engineering for web, API, native mobile, data, resilience, healthcare payer interoperability and evidence-based CI.",
   "scripts": {
-    "test": "playwright test -c playwright.config.ts",
+    "test": "playwright test -c playwright.config.ts --project=web --project=api",
     "test:web": "playwright test -c playwright.config.ts --project=web",
     "test:api": "playwright test -c playwright.config.ts --project=api",
-    "test:mobile": "mobilewright test -c playwright.mobile.config.ts",
+    "test:mobile": "mobilewright test -c playwright.mobile.config.ts --project=mobile-android",
     "test:mobile:android": "mobilewright test -c playwright.mobile.config.ts --project=mobile-android",
     "test:mobile:ios": "mobilewright test -c playwright.mobile.config.ts --project=mobile-ios",
     "typecheck": "tsc --noEmit",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test:public": "node scripts/public-tests.mjs",
+    "test:smoke": "npm test -- --grep @smoke",
+    "test:bvt": "npm test -- --grep @bvt",
+    "test:regression": "npm test -- --grep @regression",
+    "test:accessibility": "npm test -- --grep @accessibility",
+    "test:security": "npm test -- --grep @security",
+    "test:contract": "npm test -- --grep @contract",
+    "test:exploratory": "npm test -- --grep @exploratory",
+    "test:adhoc": "npm test -- --grep @adhoc",
+    "test:design": "npm test -- --grep \"@boundary|@partition|@state|@orthogonal|@pairwise|@decision\"",
+    "test:sdd": "npm test -- --grep SDD-",
+    "test:unit": "node --experimental-strip-types --test tests/unit/*.test.mjs",
+    "test:cross-browser": "playwright test --project=web --project=firefox --project=webkit --project=mobile-web",
+    "test:mobile:bvt": "npm run test:mobile:android -- --grep @bvt",
+    "test:mobile:accessibility": "npm run test:mobile:android -- --grep @accessibility",
+    "test:mutation": "node scripts/mutation.mjs",
+    "spec:validate": "node --experimental-strip-types scripts/spec-report.mjs",
+    "demo": "node demo/server.mjs",
+    "report:clean": "node scripts/clean-reports.mjs",
+    "report:allure": "node scripts/allure-report.mjs",
+    "report:open": "allure open allure-report",
+    "test:performance": "node scripts/performance.mjs",
+    "test:coverage": "node scripts/coverage.mjs",
+    "coverage:automation": "node --experimental-strip-types scripts/automation-coverage.mjs",
+    "test:uat": "npm test -- --grep @uat",
+    "test:ab": "npm test -- --grep @ab",
+    "test:integration": "npm test -- --grep @integration",
+    "test:supply-chain": "node scripts/supply-chain.mjs",
+    "test:healthcare": "npm test -- --grep @healthcare",
+    "test:enterprise": "node scripts/enterprise.mjs",
+    "test:enterprise:coverage": "c8 --all --include=\"packages/quality-core/{data,quality,resilience,payer,trace}.mjs\" --reporter=text --reporter=json-summary --reporter=lcov --reports-dir=artifacts/enterprise/coverage --check-coverage --per-file --lines=85 --branches=70 --functions=80 --statements=85 npm run test:enterprise",
+    "quality:plan": "node packages/quality-core/cli.mjs plan specs/enterprise/catalog.json",
+    "quality:benchmark": "node packages/quality-core/cli.mjs benchmark specs/enterprise/catalog.json specs/enterprise/benchmark.json",
+    "quality:pack": "npm pack --dry-run ./packages/quality-core",
+    "test:infrastructure": "node scripts/external-evidence.mjs infrastructure",
+    "quality:package-smoke": "node scripts/package-smoke.mjs",
+    "test:zap": "node scripts/external-evidence.mjs zap"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -24,7 +62,28 @@
     "mobilewright": "^1.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@pact-foundation/pact": "^17.1.6",
+    "@stryker-mutator/core": "^10.2.0",
     "@types/node": "^26.6.12",
-    "typescript": "^7.1.2"
+    "ajv": "^8.21.0",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
+    "c8": "^12.0.0",
+    "istanbul-lib-coverage": "^3.2.2",
+    "istanbul-lib-report": "^3.0.1",
+    "istanbul-reports": "^3.2.0",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.23.1",
+    "typescript": "^7.1.2",
+    "v8-to-istanbul": "^9.3.0",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "minimatch": "11.0.28",
+    "qs": "6.17.2",
+    "test-exclude": {
+      "glob": "15.0.17"
+    }
   }
 }

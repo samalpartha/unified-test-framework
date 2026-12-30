@@ -1,0 +1,15 @@
+.git
+node_modules
+.env
+.env.*
+!.env.example
+artifacts
+allure-results
+allure-report
+test-results
+playwright-report
+mobilewright-report
+reports
+.stryker-tmp
+*.apk
+*.ipa

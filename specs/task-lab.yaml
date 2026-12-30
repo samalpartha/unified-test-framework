@@ -1,0 +1,60 @@
+version: 1
+scenarios:
+  - id: SDD-API-001
+    requirement: REQ-TASK-001
+    channel: api
+    title: Create, complete, reopen and delete a task
+    tags: ["@bvt", "@smoke", "@regression", "@state", "@uat"]
+    steps:
+      - {action: list, count: 0}
+      - {action: create, title: Spec-driven task, status: 201}
+      - {action: state, text: active}
+      - {action: transition, transition: complete, status: 200}
+      - {action: state, text: completed}
+      - {action: transition, transition: complete, status: 409}
+      - {action: state, text: completed}
+      - {action: transition, transition: reopen, status: 200}
+      - {action: state, text: active}
+      - {action: delete, status: 200}
+      - {action: list, count: 0}
+  - id: SDD-WEB-001
+    requirement: REQ-TASK-001
+    channel: web
+    title: Manage task lifecycle through the browser
+    tags: ["@bvt", "@smoke", "@regression", "@state", "@uat"]
+    steps:
+      - {action: open}
+      - {action: count, count: 0}
+      - {action: add, title: Specification task}
+      - {action: visible, text: Task added}
+      - {action: count, count: 1}
+      - {action: complete, title: Specification task}
+      - {action: visible, text: "Specification task (completed)"}
+      - {action: reopen, title: Specification task}
+      - {action: visible, text: "Specification task (active)"}
+      - {action: delete, title: Specification task}
+      - {action: count, count: 0}
+  - id: SDD-MOBILE-001
+    requirement: REQ-FDROID-001
+    channel: mobile-android
+    title: Public F-Droid app exposes the primary navigation
+    tags: ["@smoke", "@bvt", "@regression", "@accessibility", "@uat"]
+    steps:
+      - {action: launch}
+      - {action: visible, text: Discover}
+      - {action: visible, text: Search}
+      - {action: visible, text: My apps}
+
+  - id: SDD-API-002
+    requirement: REQ-PAYER-001
+    channel: api
+    title: Synthetic member eligibility and claim workflow
+    tags: ["@healthcare", "@contract", "@uat", "@integration", "@state", "@regression", "@test-data"]
+    steps:
+      - {action: mockFixture, seed: 9841}
+      - {action: mockEligibility, serviceDate: "2026-12-31", eligible: false}
+      - {action: mockEligibility, serviceDate: "2027-01-01", eligible: true}
+      - {action: mockClaim, serviceDate: "2027-01-01", amountCents: 15000, status: 201}
+      - {action: mockClaimTransition, claimStatus: completed, status: 409}
+      - {action: mockClaimTransition, claimStatus: in-review, status: 200}
+      - {action: mockClaimTransition, claimStatus: completed, status: 200}
