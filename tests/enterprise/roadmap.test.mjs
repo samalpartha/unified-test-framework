@@ -62,7 +62,14 @@ test('durable outbox recovers expired leases across restart and caps crash attem
   assert.equal(b.counts().dead,1);assert.deepEqual(b.complete(first,10),{status:'stale'});
   assert.throws(()=>f.open(config),/OUTBOX_CONFIG_MISMATCH/);
 });
-test('durable outbox rejects invalid inputs and preserves due ordering',t=>{
+test('durable outbox rejects invalid inputs and preserves due ordering',async t=>{
+  const index=new URL('../../packages/quality-core/index.mjs',import.meta.url).href;
+  const script=`import assert from 'node:assert/strict';
+    import {reconcile,openDurableOutbox} from ${JSON.stringify(index)};
+    assert.equal(process.getBuiltinModule('node:sqlite'),undefined);
+    assert.equal(reconcile([],[]).ok,true);
+    assert.throws(()=>openDurableOutbox(':memory:'),/OUTBOX_SQLITE_UNAVAILABLE/);`;
+  await promisify(execFile)(process.execPath,['--no-experimental-sqlite','--input-type=module','-e',script],{timeout:10000});
   assert.throws(()=>openDurableOutbox(''),/OUTBOX_PATH/);
   for(const o of [{maxAttempts:0},{leaseMs:0},{baseDelayMs:0},{maxAttempts:11},{leaseMs:1.5}])
     assert.throws(()=>openDurableOutbox(':memory:',o),/OUTBOX_CONFIG/);
