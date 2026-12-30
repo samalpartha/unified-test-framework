@@ -17,7 +17,7 @@ ENT-035 through ENT-050 are mandatory enterprise cases. The coverage gate instru
 
 ## Durable outbox
 
-`openDurableOutbox(filename, options)` provides a dependency-free Node SQLite reference with transactions, persistent state, per-tenant idempotency, conflict detection, leases, retry backoff and bounded dead-letter handling.
+`openDurableOutbox(filename, options)` provides a dependency-free Node SQLite reference with transactions, persistent state, per-tenant idempotency, conflict detection, leases, retry backoff and bounded dead-letter handling. Node 22.12 requires `--experimental-sqlite` (for example, `NODE_OPTIONS=--experimental-sqlite npm run test:roadmap`); Node 22.13+ enables SQLite by default. Without SQLite, the package and CLI still load, and opening the outbox reports `OUTBOX_SQLITE_UNAVAILABLE`.
 
 - submit accepts only TEST-prefixed tenant/event IDs and SHA-256 digests, with replay and changed-digest conflict distinguished even after restart.
 - claim atomically leases eligible work using a random fencing token. Two actual Node processes contend for the same database and only one receives the lease.

@@ -1,4 +1,3 @@
-import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 
 const id = x => typeof x === 'string' && /^TEST-[A-Za-z0-9.-]{1,59}$/.test(x);
@@ -12,6 +11,9 @@ const checkTime = now => check(integer(now,0,8_000_000_000_000_000),'OUTBOX_TIME
 export function openDurableOutbox(filename,{maxAttempts=3,leaseMs=30000,baseDelayMs=1000}={}) {
   check(typeof filename==='string' && filename.length>0,'OUTBOX_PATH');
   check(integer(maxAttempts,1,10)&&integer(leaseMs,1,3600000)&&integer(baseDelayMs,1,3600000),'OUTBOX_CONFIG');
+  // Load SQLite only when the optional outbox is opened; Node 22.12 needs the experimental flag.
+  const DatabaseSync=process.getBuiltinModule('node:sqlite')?.DatabaseSync;
+  check(typeof DatabaseSync==='function','OUTBOX_SQLITE_UNAVAILABLE: enable --experimental-sqlite or use Node 22.13+');
   const db=new DatabaseSync(filename);
   const txn=fn=>{
     db.exec('BEGIN IMMEDIATE');
