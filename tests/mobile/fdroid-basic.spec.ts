@@ -1,5 +1,5 @@
 import { test, expect } from '@mobilewright/test';
-import { activate, createAdb, waitForeground } from '../../src/mobile/android';
+import { activate, configuredAdbSerial, createAdb, waitForeground } from '../../src/mobile/android';
 import { performance } from 'node:perf_hooks';
 import { loadSpecs } from '../../src/sdd/spec';
 
@@ -13,7 +13,7 @@ const launch = () => activate(adb, BUNDLE_ID);
 test.use({ autoAppLaunch: false });
 test.beforeAll(() => {
   adb(['shell','pm','grant',BUNDLE_ID,'android.permission.POST_NOTIFICATIONS']);
-  if (process.env.CI && process.env.ANDROID_DEVICE_ID?.startsWith('emulator-')) {
+  if (process.env.CI && configuredAdbSerial()?.startsWith('emulator-')) {
     adb(['shell','input','keyevent','KEYCODE_WAKEUP']);
     adb(['shell','wm','dismiss-keyguard']);
   }

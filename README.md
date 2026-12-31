@@ -178,7 +178,7 @@ npm run test:mobile:android -- --list
 npm run test:mobile:android
 ```
 
-Set ANDROID_DEVICE_ID explicitly if multiple devices are attached, as the ADB helper rejects ambiguity. The Android public demo runs only F-Droid tests. The iOS project selects the existing user-app template separately, with IOS_BUNDLE_ID/IOS_DEVICE_NAME and test credentials configured. No iOS test is asserted as executed without a real simulator and suitable app. Native view-tree checks are accessibility signals, not full TalkBack/VoiceOver coverage. The Android launch helper resolves and activates the exact installed activity, polls the foreground state and preserves infrastructure failures in the results. CI fails on flaky runs.
+Set `ANDROID_DEVICE_ID` to the Mobilewright device ID and `ANDROID_ADB_SERIAL` to the corresponding ADB transport serial when they differ (for example, AVD name `test` and serial `emulator-5554`). Use `mobilewright devices` and `adb devices` to check both identifiers. When `ANDROID_ADB_SERIAL` is unset, the ADB helper falls back to `ANDROID_DEVICE_ID` for existing physical-device configurations or selects a single online device when neither is set. It rejects ambiguous or offline selections. The Android public demo runs only F-Droid tests. The iOS project selects the existing user-app template separately, with IOS_BUNDLE_ID/IOS_DEVICE_NAME and test credentials configured. No iOS test is asserted as executed without a real simulator and suitable app. Native view-tree checks are accessibility signals, not full TalkBack/VoiceOver coverage. The Android launch helper resolves and activates the exact installed activity, polls the foreground state and preserves infrastructure failures in the results. CI fails on flaky runs.
 
 ## Allure and CI
 

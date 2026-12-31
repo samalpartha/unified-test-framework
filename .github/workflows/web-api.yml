@@ -206,6 +206,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          avd-name: test
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           force-avd-creation: true
@@ -214,7 +215,8 @@ jobs:
             bash -c 'set -euo pipefail;
             serial="${ANDROID_SERIAL:-emulator-5554}";
             export ANDROID_BUNDLE_ID="$FDROID_BUNDLE_ID";
-            export ANDROID_DEVICE_ID=emulator-5554;
+            export ANDROID_DEVICE_ID=test;
+            export ANDROID_ADB_SERIAL="$serial";
             export ADB_PATH="$(command -v adb)";
             mkdir -p test-results/android-diagnostics;
             collect_diagnostics() {

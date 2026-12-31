@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectDevice,launcherComponent,isForeground,waitForeground,activate} from '../../src/mobile/android.ts';
+import {selectDevice,configuredAdbSerial,launcherComponent,isForeground,waitForeground,activate} from '../../src/mobile/android.ts';
 const pkg='org.fdroid.basic', component=pkg+'/.MainActivity';
 test('selects explicit online serial and rejects ambiguity',()=>{
   const list='List of devices attached\nemulator-5554 device\nemulator-5556 offline\n';
@@ -28,4 +28,16 @@ test('starts the resolved activity and rejects start errors',async()=>{
   await activate(adb,pkg);
   assert.deepEqual(commands[1],['shell','am','start','-W','-n',component]);
   await assert.rejects(activate(args=>args.includes('resolve-activity')?component:'Error: Activity not started',pkg),/start failed/);
+});
+
+test('separates Mobilewright AVD IDs from ADB transport serials',()=>{
+  const list='List of devices attached\nemulator-5554 device\nemulator-5556 offline\nphone device\n';
+  const env={ANDROID_DEVICE_ID:'test',ANDROID_ADB_SERIAL:'emulator-5554'};
+  assert.equal(configuredAdbSerial(env),'emulator-5554');
+  assert.equal(selectDevice(list,configuredAdbSerial(env)),'emulator-5554');
+  assert.throws(()=>selectDevice(list,configuredAdbSerial({...env,ANDROID_ADB_SERIAL:'emulator-5556'})),/online device/);
+  assert.equal(configuredAdbSerial({ANDROID_DEVICE_ID:'phone',ANDROID_ADB_SERIAL:''}),'phone');
+  assert.equal(selectDevice(list,configuredAdbSerial({ANDROID_DEVICE_ID:'phone'})),'phone');
+  assert.equal(configuredAdbSerial({ANDROID_DEVICE_ID:'',ANDROID_ADB_SERIAL:''}),undefined);
+  assert.throws(()=>selectDevice(list,configuredAdbSerial({})),/online device/);
 });

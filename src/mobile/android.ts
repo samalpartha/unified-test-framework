@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 export function selectDevice(output: string, configured?: string): string {
   const online = output.split('\n').map(l => l.trim().split(/\s+/)).filter(p => p[1] === 'device').map(p => p[0]);
   const serial = configured ? online.find(id => id === configured) : online.length === 1 ? online[0] : undefined;
-  if (!serial) throw Error('Select exactly one online device with ANDROID_DEVICE_ID');
+  if (!serial) throw Error('Select exactly one online device with ANDROID_ADB_SERIAL (or legacy ANDROID_DEVICE_ID)');
   return serial;
 }
 export function launcherComponent(output: string, pkg: string): string {
@@ -19,9 +19,13 @@ export function isForeground(window: string, activities: string, pkg: string): b
   return activities.split('\n').some(l => /(?:topResumedActivity|mResumedActivity|ResumedActivity)[:=]/.test(l) && l.includes(pkg + '/'));
 }
 export type Adb = (args: string[]) => string;
+// Mobilewright identifies an emulator by its AVD name, while adb uses a transport serial.
+export function configuredAdbSerial(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  return env.ANDROID_ADB_SERIAL || env.ANDROID_DEVICE_ID || undefined;
+}
 export function createAdb(): Adb {
   const executable = process.env.ADB_PATH || 'adb';
-  const serial = selectDevice(execFileSync(executable, ['devices'], { encoding: 'utf8', timeout: 15000 }), process.env.ANDROID_DEVICE_ID);
+  const serial = selectDevice(execFileSync(executable, ['devices'], { encoding: 'utf8', timeout: 15000 }), configuredAdbSerial());
   return args => execFileSync(executable, ['-s', serial, ...args], { encoding: 'utf8', timeout: 20000 });
 }
 export async function waitForeground(adb: Adb, pkg: string, timeout = 25000, poll = 500): Promise<void> {
