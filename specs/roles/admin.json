@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "role": "admin",
+  "description": "Full administrative access over synthetic tasks, experiments, and admin endpoints.",
+  "scopes": ["tasks:read", "tasks:write", "tasks:delete", "admin:read", "claims:adjudicate"],
+  "permissions": {
+    "todos": ["read", "create", "update", "delete"],
+    "experiment": ["read"],
+    "admin": ["read"],
+    "claims": ["read", "create", "update"]
+  },
+  "forbiddenResources": [],
+  "expectedHttpStatus": {
+    "allowed": 200,
+    "denied": 403
+  }
+}

@@ -12,7 +12,7 @@ export default class ExecutionReporter implements Reporter {
     const path = process.env.EXECUTION_REPORT || 'artifacts/execution.json';
     const tests = this.tests.map(t => ({
       id: t.id, project: t.parent.project()?.name ?? '', title: t.title, tags: t.tags,
-      annotations: t.annotations.filter(a => a.type === 'requirement'),
+      annotations: t.annotations.filter(a => a.type === 'requirement' || a.type === 'locator-healed'),
       expectedStatus: t.expectedStatus, outcome: t.outcome(),
       attempts: t.results.map(r => ({retry:r.retry,status:r.status,durationMs:r.duration,
         error:r.error?.message?.slice(0,1000)}))

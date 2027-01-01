@@ -16,7 +16,12 @@
     "@uat": 1,
     "@visual": 1,
     "@localization": 1,
-    "@compatibility": 1
+    "@compatibility": 1,
+    "@hybrid": 3,
+    "@cwv": 1,
+    "@network": 2,
+    "@cross_device": 6,
+    "@intelligence": 2
   },
   "api": {
     "@smoke": 2,
@@ -38,7 +43,8 @@
     "@uat": 1,
     "@integration": 1,
     "@healthcare": 9,
-    "@test-data": 1
+    "@test-data": 3,
+    "@hygiene": 1
   },
   "mobile-android": {
     "@smoke": 2,

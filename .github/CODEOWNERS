@@ -1,0 +1,18 @@
+# Default ownership for repository review routing.
+# Update handle placeholders to match your organization or team structure.
+* @samalpartha
+
+# Specifications and quality gates
+/specs/ @samalpartha
+/contracts/ @samalpartha
+
+# Core framework and enterprise package
+/src/ @samalpartha
+/packages/quality-core/ @samalpartha
+
+# CI/CD, Docker, and security configuration
+/.github/ @samalpartha
+/Dockerfile @samalpartha
+/compose.*.yml @samalpartha
+/examples/ci/ @samalpartha
+/scripts/ @samalpartha

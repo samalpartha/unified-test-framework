@@ -1,0 +1,111 @@
+// Reference Declarative Jenkinsfile for Unified Test Framework
+// Requires Jenkins plugins: Docker Pipeline, JUnit, Allure (optional)
+pipeline {
+  agent {
+    docker {
+      image 'mcr.microsoft.com/playwright:v1.58.0-noble'
+      args '--ipc=host'
+    }
+  }
+
+  options {
+    disableConcurrentBuilds(abortPrevious: true)
+    timeout(time: 45, unit: 'MINUTES')
+    timestamps()
+  }
+
+  triggers {
+    cron('H 2 * * *')
+  }
+
+  parameters {
+    choice(
+      name: 'TEST_SUITE',
+      choices: ['full', 'bvt', 'smoke', 'hybrid', 'cwv', 'network', 'responsive', 'intelligence', 'cross-browser', 'enterprise'],
+      description: 'Test suite to execute'
+    )
+    choice(
+      name: 'RECORD_VIDEO',
+      choices: ['off', 'retain-on-failure', 'on'],
+      description: 'Playwright video capture policy'
+    )
+    booleanParam(name: 'RUN_MUTATION', defaultValue: false, description: 'Run Stryker mutation gate on demo/domain.mjs')
+  }
+
+  environment {
+    CI = 'true'
+    RECORD_VIDEO = "${params.RECORD_VIDEO}"
+    JUNIT_OUTPUT_FILE = 'artifacts/junit-results.xml'
+  }
+
+  stages {
+    stage('Install & Static Gates') {
+      steps {
+        sh 'npm ci'
+        sh 'npm run typecheck'
+        sh 'npm run lint'
+        sh 'npm run spec:validate'
+        sh 'npm run test:unit'
+      }
+    }
+
+    stage('Execute Test Suite') {
+      steps {
+        script {
+          switch (params.TEST_SUITE) {
+            case 'bvt':
+              sh 'npm run test:bvt'
+              break
+            case 'smoke':
+              sh 'npm run test:smoke'
+              break
+            case 'hybrid':
+              sh 'npm run test:hybrid'
+              break
+            case 'cwv':
+              sh 'npm run test:cwv'
+              break
+            case 'network':
+              sh 'npm run test:network'
+              break
+            case 'responsive':
+              sh 'npm run test:responsive'
+              break
+            case 'intelligence':
+              sh 'npm run test:intelligence'
+              break
+            case 'cross-browser':
+              sh 'npm run test:cross-browser'
+              break
+            case 'enterprise':
+              sh 'npm run test:enterprise:coverage'
+              break
+            default:
+              sh 'npm run test:bvt'
+              sh 'npm test'
+              sh 'npm run coverage:automation -- web api'
+              sh 'npm run test:enterprise:coverage'
+              break
+          }
+        }
+      }
+    }
+
+    stage('Mutation Gate') {
+      when { expression { params.RUN_MUTATION } }
+      steps {
+        sh 'npm run test:mutation'
+      }
+    }
+  }
+
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: 'artifacts/junit-results.xml'
+      archiveArtifacts artifacts: 'artifacts/**, playwright-report/**, allure-results/**', allowEmptyArchive: true
+    }
+    cleanup {
+      sh 'npm run report:clean || true'
+    }
+  }
+}

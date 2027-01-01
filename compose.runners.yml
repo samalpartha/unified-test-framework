@@ -1,0 +1,58 @@
+# Containerized test runners and local Allure report viewer.
+# Usage:
+#   docker compose -f compose.runners.yml run --rm smoke
+#   docker compose -f compose.runners.yml run --rm hybrid
+#   docker compose -f compose.runners.yml run --rm web-api
+#   docker compose -f compose.runners.yml run --rm cross-browser
+#   docker compose -f compose.runners.yml up allure
+
+x-runner-base: &runner-base
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      PLAYWRIGHT_BROWSERS: chromium
+  environment:
+    CI: "true"
+    RECORD_VIDEO: ${RECORD_VIDEO:-off}
+  volumes:
+    - ./artifacts:/app/artifacts
+    - ./allure-results:/app/allure-results
+    - ./playwright-report:/app/playwright-report
+
+services:
+  smoke:
+    <<: *runner-base
+    command: ["npm", "run", "test:smoke"]
+
+  hybrid:
+    <<: *runner-base
+    command: ["npm", "run", "test:hybrid"]
+
+  web-api:
+    <<: *runner-base
+    command: ["sh", "-c", "npm run typecheck && npm run lint && npm test && npm run coverage:automation -- web api"]
+
+  enterprise:
+    <<: *runner-base
+    command: ["npm", "run", "test:enterprise:coverage"]
+
+  cross-browser:
+    <<: *runner-base
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PLAYWRIGHT_BROWSERS: "chromium firefox webkit"
+    command: ["npm", "run", "test:cross-browser"]
+
+  allure:
+    image: frankescobar/allure-docker-service:2.32.0
+    environment:
+      CHECK_RESULTS_EVERY_SECONDS: 3
+      KEEP_HISTORY: 1
+    ports:
+      - "127.0.0.1:5050:5050"
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/default-reports

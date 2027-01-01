@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "operator",
+  "description": "Standard operational user with task lifecycle and claim submission permissions, denied admin access.",
+  "scopes": ["tasks:read", "tasks:write", "tasks:delete", "claims:submit"],
+  "permissions": {
+    "todos": ["read", "create", "update", "delete"],
+    "experiment": ["read"],
+    "claims": ["read", "create"]
+  },
+  "forbiddenResources": ["admin"],
+  "expectedHttpStatus": {
+    "allowed": 200,
+    "denied": 401
+  }
+}

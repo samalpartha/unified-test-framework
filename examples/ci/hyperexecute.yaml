@@ -1,0 +1,36 @@
+# Optional LambdaTest HyperExecute reference configuration for Unified Test Framework.
+# Supply LT_USERNAME and LT_ACCESS_KEY via CLI flags or CI secrets; never commit credentials.
+version: 0.1
+runson: linux
+autosplit: true
+concurrency: 4
+retryOnFailure: false
+
+env:
+  CI: "true"
+  RECORD_VIDEO: "retain-on-failure"
+  JUNIT_OUTPUT_FILE: "artifacts/junit-results.xml"
+
+pre:
+  - npm ci
+  - npx playwright install --with-deps chromium firefox webkit
+  - npm run typecheck
+  - npm run lint
+  - npm run spec:validate
+
+matrix:
+  project: ["web", "api", "firefox", "webkit", "mobile-web"]
+
+testDiscovery:
+  type: raw
+  mode: static
+  command: echo "$project"
+
+testRunnerCommand: npx playwright test -c playwright.config.ts --project=$test
+
+uploadArtefacts:
+  - name: playwright-artifacts
+    path:
+      - artifacts/**
+      - allure-results/**
+      - playwright-report/**

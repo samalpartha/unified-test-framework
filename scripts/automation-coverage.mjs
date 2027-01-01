@@ -3,9 +3,10 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {writeResult} from './allure-result.mjs';
 
-/** Only a clean, expected pass counts. Missing, skipped, malformed, failed, and flaky evidence never earns credit. */
+/** Only a clean, unhealed expected pass counts. Missing, skipped, malformed, failed, healed, and flaky evidence never earns credit. */
 export function cleanPass(t) {
-  return t.expectedStatus==='passed' && t.outcome==='expected' && Array.isArray(t.attempts) &&
+  const healed = Array.isArray(t.annotations) && t.annotations.some(a => a.type === 'locator-healed');
+  return !healed && t.expectedStatus==='passed' && t.outcome==='expected' && Array.isArray(t.attempts) &&
     t.attempts.length===1 && t.attempts[0].retry===0 && t.attempts[0].status==='passed';
 }
 export function evaluateCoverage(plan, scenarios, execution, projects) {

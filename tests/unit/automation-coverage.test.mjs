@@ -13,7 +13,8 @@ test('missing, skipped, failed, expected-failure and flaky outcomes fail closed'
   for(const patch of [
     {attempts:[]},{attempts:[{retry:0,status:'skipped'}]},{attempts:[{retry:0,status:'failed'}]},
     {expectedStatus:'failed'},{outcome:'flaky',attempts:[{retry:0,status:'failed'},{retry:1,status:'passed'}]},
-    {annotations:[]}
+    {annotations:[]},
+    {annotations:[{type:'requirement',description:'REQ-X-001'},{type:'locator-healed',description:'a -> b'}]}
   ])assert.equal(evaluateCoverage(plan,scenarios,execution([{...row(),...patch},row('api')]),['web','api']).gate,false);
   assert.equal(evaluateCoverage(plan,scenarios,execution([row()]),['web','api']).gate,false);
 });

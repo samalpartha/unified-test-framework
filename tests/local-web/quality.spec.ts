@@ -1,5 +1,7 @@
 import {test,expect} from '../../src/fixtures/local';
 import AxeBuilder from '@axe-core/playwright';
+import {evaluateHeaderHygiene} from '../../src/api/http-hygiene';
+import {RESPONSIVE_VIEWPORTS} from '../../src/config/viewports';
 
 test('keyboard workflow and WCAG 2 A/AA automated scan',{tag:['@accessibility','@bvt','@regression']},async({page,session},info)=>{
   await page.goto('/?session='+session);
@@ -34,12 +36,18 @@ test('API-to-UI state and reload persistence',{tag:['@integration','@regression'
   await page.reload();await expect(page.getByTestId('task')).toContainText('completed');
 });
 test('literal text rendering and response headers',{tag:['@security','@regression']},async({page,session})=>{
-  const r=await page.goto('/?session='+session);expect(r?.headers()['content-security-policy']).toContain("script-src 'self'");
-  expect(r?.headers()['x-frame-options']).toBe('DENY');
-  expect(r?.headers()['permissions-policy']).toContain('camera=()');
-  expect(r?.headers()['cross-origin-embedder-policy']).toBe('require-corp');
-  expect(r?.headers()['cross-origin-opener-policy']).toBe('same-origin');
-  expect(r?.headers()['cross-origin-resource-policy']).toBe('same-origin');
+  const r=await page.goto('/?session='+session);
+  const hygiene=evaluateHeaderHygiene(r?.headers()??{},{
+    required:{
+      'content-security-policy':"script-src 'self'",
+      'x-frame-options':'DENY',
+      'permissions-policy':'camera=()',
+      'cross-origin-embedder-policy':'require-corp',
+      'cross-origin-opener-policy':'same-origin',
+      'cross-origin-resource-policy':'same-origin',
+    },
+  });
+  expect(hygiene.passed,JSON.stringify(hygiene)).toBe(true);
   const payload='<img src=x onerror=alert(1)>';
   await page.getByRole('textbox',{name:'Task title'}).fill(payload);
   await page.getByRole('button',{name:'Add task'}).click();
@@ -126,3 +134,14 @@ test('recover when completion and deletion requests fail',{tag:['@resilience','@
   await page.getByRole('button',{name:'Delete Recover mutation'}).click();
   await expect(page.getByTestId('task')).toHaveCount(0);
 });
+
+for(const vp of RESPONSIVE_VIEWPORTS){
+  test(`cross-device breakpoint ${vp.name} (${vp.width}x${vp.height}) renders without horizontal overflow`,{tag:['@cross_device','@responsive','@regression']},async({page,session})=>{
+    await page.setViewportSize({width:vp.width,height:vp.height});
+    await page.goto('/?session='+session);
+    await expect(page.getByRole('textbox',{name:'Task title'})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Add task'})).toBeVisible();
+    const scrollWidth=await page.evaluate(()=>document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(vp.width);
+  });
+}

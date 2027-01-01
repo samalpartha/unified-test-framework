@@ -1,0 +1,9 @@
+# Optional LambdaTest / KaneAI PR Validation Configuration Template
+# Copy to `.lambdatest/config.yaml` in your downstream deployment and inject IDs via CI secrets.
+# Never commit real usernames, access keys, or private workspace IDs.
+
+project_id: "${LT_PROJECT_ID}"
+folder_id: "${LT_FOLDER_ID}"
+assignee: "${LT_ASSIGNEE_ID}"
+environment_id: "${LT_ENVIRONMENT_ID}"
+test_url: "${WEB_BASE_URL}"

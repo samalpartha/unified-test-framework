@@ -39,17 +39,18 @@ The diagram is a logical view, not a claim that every runner targets every servi
 | Specification-driven development | Strict YAML scenarios, explicit requirement IDs, observed requirement/technique coverage gates |
 | Systematic test design | Boundary value analysis, equivalence partitioning, state transitions, OA(9,4,3,2), pairwise decision tables |
 | Exploration | Seeded ad hoc and exploratory checks, replayable data and documented human charters |
-| Web and mobile | Chromium, Firefox, WebKit, mobile Web, Android native; iOS user-app template |
+| Web and mobile | Chromium, Firefox, WebKit, mobile Web, 6-breakpoint cross-device matrix, Android native; iOS user-app template |
+| Hybrid, network and CWV | Fast-fail HTTP precondition gates (`@hybrid`), browser Core Web Vitals & page-weight budgets (`@cwv`), same-origin network egress & degraded-mode asset auditing (`@network`), leaked-header/redirect/link hygiene (`@hygiene`) |
 | Accessibility and visual | axe-core, keyboard/focus oracles, Android UI-tree signals, same-run visual checks, Unicode/localization/responsive checks |
-| API and service virtualization | JSON Schema and Pact consumer/provider verification, deterministic synthetic test data, mock services |
-| Security and privacy | Authorization-negative checks, isolation, security headers, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
+| API and service virtualization | JSON Schema and Pact consumer/provider verification, deterministic synthetic test data, declarative role manifests & adversarial presets, mock services |
+| Security and privacy | Authorization-negative checks, isolation, security & forbidden-header hygiene, repository secret scanning, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
 | Performance and resilience | k6 smoke/load/spike/stress/soak, retries, transport errors, idempotency, restore/reconciliation |
 | Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
 | Healthcare payer reference suite (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
 | Healthcare interoperability extension (PR #5, validated) | FHIR resource graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
-| Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, failure taxonomy, correlated traces, offline AI-output checks |
-| Delivery and evidence | GitHub Actions, reusable workflow, local Docker/Compose, tarball installation smoke check, Allure and raw artifacts |
+| Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, fail-closed `LocatorAdvisor` diagnostics, vendor-neutral AI PR context, failure taxonomy, correlated traces, offline AI-output checks |
+| Delivery and evidence | GitHub Actions (PR + nightly cron), reusable workflow, reference Jenkinsfile & HyperExecute config, local Docker/Compose runners & Allure viewer, tarball installation smoke check, JUnit XML, Allure and raw artifacts |
 
 ## Validation evidence
 
@@ -160,6 +161,12 @@ Public tests are explicitly opted in, single worker, and do not run load or secu
 | `npm run test:contract` | JSON response contract |
 | `npm run test:design` | Boundary, equivalence partition, state transition, L9 orthogonal array, pairwise decision table |
 | `npm run test:sdd` | YAML-driven Web and API scenarios |
+| `npm run test:hybrid` | Fast-fail API precondition gates unlocking browser E2E journeys |
+| `npm run test:cwv` | Browser Core Web Vitals (LCP/CLS on Chromium) and universal navigation/page-weight budgets |
+| `npm run test:network` | Same-origin outbound network auditing and degraded-mode asset blocking |
+| `npm run test:responsive` | 6-breakpoint cross-device overflow and control-visibility matrix |
+| `npm run test:intelligence` | Fail-closed `LocatorAdvisor` 4-strategy diagnostics and CI enforcement |
+| `npm run lint` / `test:secrets` | Strict JSON/SDD/role-manifest validation and deterministic repository secret scan |
 | `npm run test:exploratory` / `test:adhoc` | Reproducible seeded API and UI exploration |
 | `npm run test:mutation` | Stryker domain mutation gate, threshold 80% |
 | `npm run test:performance` | k6 owned local smoke; set K6_PROFILE to load, spike, stress or soak |
@@ -250,7 +257,9 @@ Keep full-suite execution as the release gate. Use the synthetic benchmark to ev
 
 ## Documentation
 
-- [Test strategy and test design](docs/TEST_STRATEGY.md)
+- [Test strategy, Mermaid workflows, tag taxonomy and troubleshooting](docs/TEST_STRATEGY.md)
+- [AI PR validation context (vendor-neutral)](docs/AI_TEST_CONTEXT.md)
+- [Optional KaneAI integration template](integrations/kaneai/README.md)
 - [Enterprise architecture and boundaries](docs/enterprise-architecture.md)
 - [Coverage and quality gates](docs/COVERAGE.md)
 - [Synthetic healthcare mock](docs/HEALTHCARE_MOCK.md)

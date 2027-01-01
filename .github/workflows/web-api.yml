@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Nightly cross-browser, regression, and passive ZAP run (07:00 UTC)
+    - cron: '0 7 * * *'
   workflow_call:
   workflow_dispatch:
     inputs:
@@ -40,6 +43,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm run spec:validate
       - run: npx playwright install --with-deps chromium
       - id: bvt
@@ -84,12 +88,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run test:secrets
       - run: npm run test:supply-chain
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: supply-chain-evidence
-          path: artifacts/supply-chain/
+          path: |
+            artifacts/supply-chain/
+            artifacts/security/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -161,7 +168,7 @@ jobs:
           name: allure-public
           path: allure-results/
   cross-browser:
-    if: github.event_name == 'workflow_dispatch' && inputs.cross_browser
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.cross_browser)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -284,7 +291,7 @@ jobs:
           name: allure-infrastructure
           path: allure-results/
   zap:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_zap
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_zap)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

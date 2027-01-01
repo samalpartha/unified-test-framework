@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "readonly",
+  "description": "Audit/observer role permitted read-only inspection; mutations and admin endpoints are denied.",
+  "scopes": ["tasks:read", "claims:read"],
+  "permissions": {
+    "todos": ["read"],
+    "experiment": ["read"],
+    "claims": ["read"]
+  },
+  "forbiddenResources": ["admin"],
+  "expectedHttpStatus": {
+    "allowed": 200,
+    "denied": 403
+  }
+}

@@ -1,6 +1,7 @@
 import {test,expect} from '../../src/fixtures/local';
 import Ajv from 'ajv';
 import {boundaryValues,equivalencePartitions,orthogonalL9,pairwise,transitionCases} from '../../src/design/techniques';
+import {auditLinks,evaluateHeaderHygiene,inspectRedirectChain} from '../../src/api/http-hygiene';
 
 const taskSchema={type:'object',required:['id','title','status'],additionalProperties:false,properties:{id:{type:'string',minLength:1},title:{type:'string',minLength:1,maxLength:80},status:{enum:['active','completed']}}};
 const contract=new Ajv().compile(taskSchema);
@@ -120,4 +121,24 @@ test('rejects unsupported methods, routes and oversized requests',{tag:['@securi
   const created=await request.post('/api/todos',{headers,data:{title:'method'}});
   expect(created.status()).toBe(201);
   expect((await request.put('/api/todos/'+(await created.json()).id,{headers,data:{}})).status()).toBe(405);
+});
+test('HTTP header hygiene, redirect chain stability and core route link audit',{tag:['@security','@hygiene','@regression']},async({request,headers,baseURL},info)=>{
+  const health=await request.get('/health');
+  const hygiene=evaluateHeaderHygiene(health.headers(),{
+    required:{'x-content-type-options':'nosniff','cache-control':'no-store'},
+  });
+  expect(hygiene.passed,JSON.stringify(hygiene)).toBe(true);
+
+  const chain=await inspectRedirectChain(request,new URL('/',baseURL).href,{maxHops:3});
+  expect(chain.loopDetected).toBe(false);
+  expect(chain.exceededMaxHops).toBe(false);
+  expect(chain.finalStatus).toBe(200);
+  expect(chain.hops).toHaveLength(1);
+
+  const routes=['/health','/','/app.js','/style.css','/api/todos','/health'].map(p=>new URL(p,baseURL).href);
+  const linkAudit=await auditLinks(request,routes,{headers,concurrency:3});
+  await info.attach('link-audit',{body:JSON.stringify(linkAudit,null,2),contentType:'application/json'});
+  expect(linkAudit.total).toBe(5);
+  expect(linkAudit.broken).toEqual([]);
+  expect(linkAudit.rateLimited).toEqual([]);
 });

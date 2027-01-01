@@ -64,3 +64,88 @@ Human and production-specific work is not auto-marked passing. Visual pixel comp
 - k6 checks >99%, requests >0, failed requests <1%, HTTP p95 <500 ms under bounded local profile; tune thresholds to real product SLAs and baseline.
 - A failed or skipped public/device run is reported honestly and tracked separately. Never report discovery/listing as execution, or job start as a pass.
 - Reports and source are reproducible using npm ci and exact commit; retain CI artifacts and independently verified results.
+
+## Workflow Diagrams
+
+### Hybrid API-Gated UI Execution (`@hybrid`)
+
+```mermaid
+flowchart LR
+    subgraph API["API Precondition Gate (~20-200ms)"]
+        A1["HTTP Status & Latency"]
+        A2["Security & Forbidden Headers"]
+        A3["Body / Schema Markers"]
+    end
+
+    GATE{"All Preconditions Pass?"}
+
+    subgraph UI["Browser Verification"]
+        U1["Navigate & Render"]
+        U2["User Workflow"]
+        U3["API Post-Verification"]
+    end
+
+    API --> GATE
+    GATE -->|Yes| UI
+    GATE -->|No| FAIL["Fail Fast with JSON Evidence"]
+```
+
+### Fail-Closed Locator Advisor (`@intelligence`)
+
+```mermaid
+flowchart TD
+    START["Primary Locator"] -->|visible| OK["Continue Test"]
+    START -->|not found| S1["1. Split Comma Selector"]
+    S1 -->|miss| S2["2. Locator Registry"]
+    S2 -->|miss| S3["3. Fuzzy Semantic Hints"]
+    S3 -->|miss| S4["4. Structural Region Proximity"]
+
+    S1 -->|found| MODE{"Mode & Environment"}
+    S2 -->|found| MODE
+    S3 -->|found| MODE
+    S4 -->|found| MODE
+    S4 -->|miss| ERR["Throw LocatorDiagnosticError"]
+
+    MODE -->|"CI=true or diagnose (default)"| DIAG["Attach Promotion JSON & Fail Closed"]
+    MODE -->|"Local opt-in heal-warn"| WARN["Stamp locator-healed Annotation (Excluded from Clean Gate)"]
+```
+
+### Tiered CI/CD Execution
+
+```mermaid
+graph LR
+    PR["Push / Pull Request"] --> STATIC["typecheck · lint · spec:validate · unit"]
+    STATIC --> BVT["BVT + Full Local Web/API + Coverage Gate"]
+    PR --> ENT["Enterprise Core · Postgres/Kafka · Mutation · k6 · Secret Scan"]
+    PR --> AND["Android Emulator (PR)"]
+
+    NIGHTLY["Nightly Cron (07:00 UTC)"] --> XB["Cross-Browser Matrix"]
+    NIGHTLY --> ZAP["Passive OWASP ZAP"]
+    NIGHTLY --> BVT
+
+    BVT --> ALLURE["Consolidated Allure + JUnit XML"]
+    ENT --> ALLURE
+    XB --> ALLURE
+    ZAP --> ALLURE
+```
+
+## Tag Taxonomy
+
+| Category | Tags | Purpose |
+|---|---|---|
+| Execution tiers | `@smoke`, `@bvt`, `@regression`, `@uat`, `@integration` | Gate frequency and functional breadth |
+| Hybrid & journeys | `@hybrid`, `@e2e_flow` | Fast HTTP preconditions gating browser flows |
+| Test design | `@boundary`, `@partition`, `@state`, `@orthogonal`, `@pairwise`, `@decision`, `@exploratory`, `@adhoc` | Systematic black-box and stateful coverage |
+| Performance & CWV | `@cwv`, `@performance` | Browser LCP/CLS/TTFB/page-weight budgets (Chromium CWV + universal navigation/resource metrics) |
+| Network & hygiene | `@network`, `@hygiene`, `@security`, `@resilience`, `@negative`, `@concurrency` | Same-origin egress, degraded-mode asset blocking, leaked-header checks, redirect chains, link audits |
+| Experience & devices | `@accessibility`, `@oracle`, `@responsive`, `@cross_device`, `@visual`, `@localization`, `@compatibility`, `@ab` | WCAG/axe scans, 6-breakpoint matrix, visual sentinel, locale checks |
+| Quality intelligence & domain | `@intelligence`, `@contract`, `@healthcare`, `@test-data` | Fail-closed `LocatorAdvisor`, role manifests, seeded presets, payer contracts |
+
+## Troubleshooting
+
+- **Playwright browsers missing on CI or fresh machines:** Run `npx playwright install --with-deps chromium` (or add `firefox webkit` for `npm run test:cross-browser`).
+- **Windows PowerShell script execution policy blocks `npm`:** Invoke `npm.cmd` (or adjust user execution policy) when running commands from Windows PowerShell 5.1.
+- **`LocatorAdvisor` ignores `LOCATOR_ADVISOR_MODE=heal-warn` in CI:** Intentional fail-closed safeguard (`resolveAdvisorMode` always enforces `diagnose` whenever `CI` is truthy). Use `heal-warn` locally only, and promote suggested selectors from `locator-diagnostic` attachments into your page object or `locator-registry.ts`.
+- **Automation coverage gate fails on a passing test with `locator-healed`:** Intentional. `cleanPass()` in `scripts/automation-coverage.mjs` excludes healed tests so broken selectors cannot silently satisfy release gates.
+- **Rate limiting (HTTP 429) on external targets:** `auditLinks()` in `src/api/http-hygiene.ts` reports HTTP 429 entries separately under `rateLimited` rather than conflating them with 404/5xx broken links. Keep public checks opt-in and low-concurrency.
+- **Allure report is empty:** Ensure tests wrote into `allure-results/` (check `ALLURE_RESULTS_DIR`) before running `npm run report:allure` (requires Java 17+).
