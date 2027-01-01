@@ -3,6 +3,8 @@ import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadSpecs } from '../src/sdd/spec.ts';
 import { loadAllRoleManifests } from '../src/data/roles.ts';
+import { loadOpenApiSpec } from '../src/api/openapi-validator.ts';
+import { loadQuarantineManifest, validateQuarantineManifest } from '../src/quality/flake-tracker.ts';
 import { scanRepository } from './secret-scan.mjs';
 
 const JSON_DIRS = ['specs', 'contracts'];
@@ -51,7 +53,28 @@ async function main() {
     errors.push(`Role manifest validation failed: ${String(err)}`);
   }
 
-  // 4. Repository secret-leak scan.
+  // 4. OpenAPI 3.1 contract validation.
+  let openApiPaths = 0;
+  try {
+    openApiPaths = Object.keys(loadOpenApiSpec().paths).length;
+  } catch (err) {
+    errors.push(`OpenAPI contract validation failed: ${String(err)}`);
+  }
+
+  // 5. Time-boxed quarantine policy validation (fails closed on expired entries).
+  let activeQuarantines = 0;
+  try {
+    const q = validateQuarantineManifest(loadQuarantineManifest());
+    activeQuarantines = q.active.length;
+    if (!q.valid) {
+      for (const e of q.errors) errors.push(`Quarantine error: ${e}`);
+      for (const exp of q.expired) errors.push(`Expired quarantine entry "${exp.id}" (expired ${exp.expiresAt})`);
+    }
+  } catch (err) {
+    errors.push(`Quarantine manifest validation failed: ${String(err)}`);
+  }
+
+  // 6. Repository secret-leak scan.
   const secrets = scanRepository(process.cwd());
   if (!secrets.gate) {
     for (const f of secrets.findings) {
@@ -64,6 +87,8 @@ async function main() {
     checkedJsonFiles: jsonFiles.length,
     validatedSddScenarios: sddCount,
     validatedRoleManifests: roleCount,
+    validatedOpenApiPaths: openApiPaths,
+    activeQuarantines,
     secretScanFiles: secrets.scannedFiles,
     errors,
   };

@@ -10,8 +10,13 @@ import {reconcile,syntheticMembers,retry} from '../../packages/quality-core/inde
 
 test('actual SQLite constraints, ETL reconciliation, rollback and backup restoration',t=>{
   const dir=mkdtempSync(join(tmpdir(),'unified-quality-'));
-  t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const db=new DatabaseSync(join(dir,'source.db'));t.after(()=>db.close());
+  let db,restored;
+  t.after(()=>{
+    restored?.close();
+    db?.close();
+    rmSync(dir,{recursive:true,force:true});
+  });
+  db=new DatabaseSync(join(dir,'source.db'));
   db.exec('CREATE TABLE claims(id TEXT PRIMARY KEY NOT NULL, allowedCents INTEGER NOT NULL CHECK(allowedCents>=0), version INTEGER NOT NULL); CREATE TABLE warehouse AS SELECT * FROM claims WHERE 0');
   const input=syntheticMembers(20,42);
   const insert=db.prepare('INSERT INTO claims VALUES(?,?,1)');
@@ -26,7 +31,7 @@ test('actual SQLite constraints, ETL reconciliation, rollback and backup restora
   db.exec('UPDATE warehouse SET allowedCents=(SELECT allowedCents FROM claims WHERE claims.id=warehouse.id),version=(SELECT version FROM claims WHERE claims.id=warehouse.id) WHERE id IN (SELECT id FROM claims WHERE version>1)');
   assert.equal(reconcile(rows('claims'),rows('warehouse'),{amount:'allowedCents'}).ok,true);
   db.prepare('VACUUM INTO ?').run(join(dir,'backup.db'));
-  const restored=new DatabaseSync(join(dir,'backup.db'),{readOnly:true});t.after(()=>restored.close());
+  restored=new DatabaseSync(join(dir,'backup.db'),{readOnly:true});
   assert.equal(reconcile(rows('claims'),restored.prepare('SELECT * FROM claims ORDER BY id').all(),{amount:'allowedCents'}).ok,true);
 });
 test('loopback service virtualization, fault recovery, idempotency and authorization',async t=>{

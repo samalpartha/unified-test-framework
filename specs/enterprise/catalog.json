@@ -142,7 +142,6 @@
     "mandatory": false,
     "paths": [
       "packages/quality-core/data.mjs",
-      "tests/enterprise/integration.test.mjs",
       "tests/enterprise/integration.test.mjs"
     ]
   },
@@ -154,7 +153,6 @@
     "mandatory": false,
     "paths": [
       "packages/quality-core/resilience.mjs",
-      "tests/enterprise/integration.test.mjs",
       "tests/enterprise/integration.test.mjs"
     ]
   },
@@ -166,8 +164,7 @@
     "mandatory": true,
     "paths": [
       "tests/enterprise/pact.test.mjs",
-      "contracts",
-      "tests/enterprise/pact.test.mjs"
+      "contracts"
     ]
   },
   {

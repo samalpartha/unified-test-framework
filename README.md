@@ -142,16 +142,16 @@ The diagrams represent a logical view, not a claim that every runner targets eve
 | Exploration | Seeded ad hoc and exploratory checks, replayable data and documented human charters |
 | Web and mobile | Chromium, Firefox, WebKit, mobile Web, 6-breakpoint cross-device matrix, Android native; iOS user-app template |
 | Hybrid, network and CWV | Fast-fail HTTP precondition gates (`@hybrid`), browser Core Web Vitals & page-weight budgets (`@cwv`), same-origin network egress & degraded-mode asset auditing (`@network`), leaked-header/redirect/link hygiene (`@hygiene`) |
-| Accessibility and visual | axe-core, keyboard/focus oracles, Android UI-tree signals, same-run visual checks, Unicode/localization/responsive checks |
-| API and service virtualization | JSON Schema and Pact consumer/provider verification, deterministic synthetic test data, declarative role manifests & adversarial presets, mock services |
+| Accessibility and visual | axe-core, keyboard/focus oracles, Android UI-tree signals, pixel-level PNG visual diff & change sentinel, Unicode/localization/responsive checks |
+| API and service virtualization | OpenAPI 3.1 contract drift validator, JSON Schema and Pact consumer/provider verification, deterministic synthetic test data, declarative role manifests & adversarial presets, mock services |
 | Security and privacy | Authorization-negative checks, isolation, security & forbidden-header hygiene, repository secret scanning, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
-| Performance and resilience | k6 smoke/load/spike/stress/soak, retries, transport errors, idempotency, restore/reconciliation |
+| Performance and resilience | k6 smoke/load/spike/stress/soak, deterministic chaos/fault injection (latency, 503 bursts, offline drop), retries, idempotency, restore/reconciliation |
 | Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
 | Healthcare payer reference suite (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
 | Healthcare interoperability extension (PR #5, validated) | FHIR resource graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
-| Quality intelligence | Advisory risk/change-impact selection, synthetic selection benchmark, fail-closed `LocatorAdvisor` diagnostics, vendor-neutral AI PR context, failure taxonomy, correlated traces, offline AI-output checks |
-| Delivery and evidence | GitHub Actions (PR + nightly cron), reusable workflow, reference Jenkinsfile & HyperExecute config, local Docker/Compose runners & Allure viewer, tarball installation smoke check, JUnit XML, Allure and raw artifacts |
+| Quality intelligence | Unified Quality Scorecard, flake tracker & time-boxed quarantine policy, advisory risk/change-impact selection, synthetic selection benchmark, fail-closed `LocatorAdvisor` diagnostics, vendor-neutral AI PR context, failure taxonomy, correlated traces, offline AI-output checks |
+| Delivery and evidence | Unified `utf` CLI (`doctor`, `scorecard`, `tags`, `flakes`, `scaffold`), GitHub Actions (PR + nightly cron, hardened `persist-credentials: false`), reusable workflow, reference Jenkinsfile & HyperExecute config, local Docker/Compose runners & Allure viewer, tarball installation smoke check, JUnit XML, Allure and raw artifacts |
 
 ## Validation evidence
 
@@ -223,14 +223,19 @@ Node.js 22.12+ (latest Node 22 LTS recommended). Java 17+ for Allure generation,
 ```bash
 npm ci
 npx playwright install chromium
+npm run utf -- doctor
 npm run report:clean
 npm run typecheck
+npm run lint
+npm run test:secrets
 npm run test:unit
 npm run spec:validate
 npm run test:bvt
+npm run test:hybrid
 npm test
-npm run test:mutation
+npm run coverage:automation -- web api
 npm run test:enterprise:coverage
+npm run quality:scorecard
 npm run report:allure
 npm run report:open
 ```
@@ -267,7 +272,12 @@ Public tests are explicitly opted in, single worker, and do not run load or secu
 | `npm run test:network` | Same-origin outbound network auditing and degraded-mode asset blocking |
 | `npm run test:responsive` | 6-breakpoint cross-device overflow and control-visibility matrix |
 | `npm run test:intelligence` | Fail-closed `LocatorAdvisor` 4-strategy diagnostics and CI enforcement |
-| `npm run lint` / `test:secrets` | Strict JSON/SDD/role-manifest validation and deterministic repository secret scan |
+| `npm run test:openapi` | OpenAPI 3.1 live response & schema-drift validation against `contracts/task-lab.openapi.json` |
+| `npm run test:chaos` | Deterministic fault injection: transient HTTP 503 bursts, latency spikes, and offline recovery |
+| `npm run quality:scorecard` | Unified Quality Scorecard aggregating all observed gates (`PASS` / `INCOMPLETE` / `BLOCKED`) |
+| `npm run quality:flakes` | Flake rate, p95 duration leaderboard, and fail-closed time-boxed quarantine audit |
+| `npm run utf -- doctor` | Unified developer CLI (`doctor`, `scorecard`, `tags`, `flakes`, `scaffold <slug>`) |
+| `npm run lint` / `test:secrets` | Strict JSON/SDD/role/OpenAPI/quarantine validation and deterministic repository secret scan |
 | `npm run test:exploratory` / `test:adhoc` | Reproducible seeded API and UI exploration |
 | `npm run test:mutation` | Stryker domain mutation gate, threshold 80% |
 | `npm run test:performance` | k6 owned local smoke; set K6_PROFILE to load, spike, stress or soak |
@@ -296,24 +306,30 @@ Set ANDROID_DEVICE_ID explicitly if multiple devices are attached, as the ADB he
 
 ```
 demo/                         original local Task Lab + testable domain policy
-contracts/                    contract definitions
-packages/quality-core/        installable enterprise utilities and CLI
+contracts/                    OpenAPI 3.1 & JSON Schema contract definitions
+packages/quality-core/        installable zero-dependency enterprise utilities and CLI
+src/api/                      API client, hybrid precondition gate, HTTP hygiene, OpenAPI validator
+src/web/                      BasePage, CWV, network auditor, fault injector, PNG visual diff, LocatorAdvisor
+src/config/                   env loader, 6-breakpoint viewport matrix, opt-in cloud CDP grid
+src/data/                     RBAC role oracle and deterministic seeded edge/security presets
+src/quality/                  flake tracker and fail-closed time-boxed quarantine policy
 src/design/                   BVA, equivalence partitions, pairwise, OA L9, state model
 src/sdd/                      strict schema and YAML loader
-src/fixtures/                 isolated sessions and existing public API/Web fixtures
-specs/                        channel-independent requirement/scenario declarations
-tests/local-web/              Playwright, accessibility, reliability, model-based exploration
-tests/local-api/              contracts, model-based and generated design cases
-tests/unit/                   domain/design/SDD/report assertions
-tests/enterprise/              core utilities, Pact, payer, trace tests; interoperability on PR #5
+src/fixtures/                 isolated sessions, hybridGate, and public API/Web fixtures
+specs/                        YAML SDD scenarios, coverage plan, role manifests, quarantine policy, enterprise catalog
+tests/local-web/              Playwright UI, hybrid, CWV, network, chaos, a11y, visual diff, LocatorAdvisor
+tests/local-api/              OpenAPI 3.1, hygiene, RBAC/presets, contracts, healthcare, design cases
+tests/unit/                   domain, design, SDD, testing-core, quality-intelligence, hygiene, world-class-core
+tests/enterprise/             core utilities, Pact, SQLite/ETL, payer, trace tests
 tests/infrastructure/         real PostgreSQL and Kafka checks
-tests/web/                    public TodoMVC
-tests/api/                    public API checks
-tests/mobile/                 Android F-Droid Basic
-tests/mobile-template/        iOS/user-app template
+tests/web/ & tests/api/       opt-in public TodoMVC & public API checks
+tests/mobile/                 Android F-Droid Basic & iOS user-app template
 performance/                  k6 loopback-only bounded scenarios
-scripts/                      report converters, static traceability, runners
-.github/workflows/            quality gates and consolidated evidence
+scripts/                      utf CLI, quality scorecard, repo lint, secret scan, coverage, Allure
+examples/ci/                  reference Jenkinsfile and HyperExecute configuration
+integrations/kaneai/          opt-in credential-free AI PR validation template
+compose.runners.yml           containerized smoke/hybrid/web-api/cross-browser runners & Allure viewer
+.github/workflows/            PR + nightly cron quality gates and consolidated evidence
 ```
 
 ## Project provenance

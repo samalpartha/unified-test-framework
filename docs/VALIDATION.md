@@ -93,3 +93,18 @@ This section records three separate revisions. Do not attribute feature-branch r
 Eight deliberately seeded healthcare oracle faults (duplicate identity, cross-patient reference, EDI control mismatch, EDI correlation, rejected ACK, unbalanced row, cross-member access and disconnected ledger identity) triggered assertion failures in isolated local copies. This targeted experiment is not a full mutation campaign or independently replicated result. The advisory selection benchmark detected 11/11 seeded failing-test occurrences across five constructed cases, selecting 131 of 170 executions (22.94% fewer selections; no measured elapsed-time or actual production defect-recall claim).
 
 See the [exact healthcare fixture profiles and backlog](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md). No real PHI, insurer policies, production endpoints, licensed full guides, native iOS execution, independent adoption or human UAT were validated. Results remain scoped to synthetic reference tests and specific CI revisions.
+
+## Unified Quality Engineering Expansion (Testing Core, Intelligence, OpenAPI, Chaos, Scorecard & CLI)
+
+Local validation executed with Node 24.24.0, Playwright 1.66.1, zero new npm dependencies (0 audit vulnerabilities), and fail-closed gates enabled:
+
+| Check | Observed outcome |
+|---|---|
+| `npm run typecheck` | Passed (0 TypeScript errors) |
+| `npm run lint` | Passed (JSON, SDD, 3 role manifests, OpenAPI 3.1 contract, quarantine policy, and secret scan) |
+| `npm run test:secrets` | Passed (0 secret findings across tracked repository files) |
+| `npm run test:unit` | 42/42 passed (includes hybrid gate, CWV, network, hygiene, LocatorAdvisor, RBAC, presets, OpenAPI, flake/quarantine, PNG diff, scorecard) |
+| `npm test` (owned Web + API) | 89/89 passed (0 flaky, 0 skipped, 0 healed) |
+| `npm run coverage:automation -- web api` | `gate: true`, `cleanRun: true`, 100% scenario & requirement coverage, all technique minimums met |
+| `npm run test:enterprise` | 19/19 passed on Windows & Linux after fixing SQLite `t.after` close-before-unlink order in `ENT-013` |
+| `npm run quality:scorecard` | `Decision: PASS` across all required gates with p95 duration telemetry |

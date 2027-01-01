@@ -1,5 +1,6 @@
 import {test,expect} from '../../src/fixtures/local';
 import {createHash} from 'node:crypto';
+import {comparePngBuffers} from '../../src/web/visual-diff';
 
 test('visual stability and visible change sentinel',{tag:['@visual','@regression']},async({page,session},info)=>{
   await page.goto('/?session='+session);
@@ -9,11 +10,18 @@ test('visual stability and visible change sentinel',{tag:['@visual','@regression
   const digest=(buffer:Buffer)=>createHash('sha256').update(buffer).digest('hex');
   const first=await page.screenshot(options), repeat=await page.screenshot(options);
   expect(digest(first)).toBe(digest(repeat));
+  const identicalDiff=comparePngBuffers(first,repeat,{maxDiffRatio:0});
+  expect(identicalDiff.passed).toBe(true);
+  expect(identicalDiff.mismatchedPixels).toBe(0);
   await page.getByRole('textbox',{name:'Task title'}).fill('Visual sentinel');
   await page.getByRole('button',{name:'Add task'}).click();
   await expect(page.getByTestId('task')).toContainText('Visual sentinel');
   const changed=await page.screenshot(options);
   expect(digest(changed)).not.toBe(digest(first));
+  const changedDiff=comparePngBuffers(first,changed,{maxDiffRatio:0});
+  expect(changedDiff.passed).toBe(false);
+  expect(changedDiff.mismatchedPixels).toBeGreaterThan(0);
+  await info.attach('visual-diff-metrics',{body:JSON.stringify({identicalDiff,changedDiff},null,2),contentType:'application/json'});
   await info.attach('same-run-reference',{body:first,contentType:'image/png'});
   await info.attach('changed-render',{body:changed,contentType:'image/png'});
 });
