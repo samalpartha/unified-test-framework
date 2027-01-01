@@ -2,20 +2,20 @@ digraph UTF {
   graph [rankdir=TB, bgcolor="#F8FAFC", pad="0.32", nodesep="0.28", ranksep="0.54", splines=ortho, fontname="DejaVu Sans", label="Unified Test Framework  |  Logical architecture", labelloc=t, fontsize=23, fontcolor="#14253D"];
   node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=13, margin="0.18,0.12", color="#C5D1E0", fontcolor="#14253D", penwidth=1.3];
   edge [color="#64748B", arrowsize=0.65, penwidth=1.25];
-  specs [fillcolor="#E0E7FF", color="#818CF8", label=<<B>Specification &amp; test design</B><BR/><FONT POINT-SIZE="11">YAML scenarios • requirement IDs • risk catalog<BR/>Boundary • partition • state • orthogonal / pairwise</FONT>>];
-  plan [fillcolor="#E0E7FF", color="#818CF8", label=<<B>Test orchestration</B><BR/><FONT POINT-SIZE="11">npm scripts • GitHub Actions • quality-core CLI<BR/>Advisory change-impact selection • isolated fixtures</FONT>>];
+  specs [fillcolor="#E0E7FF", color="#818CF8", label=<<B>Specification, design &amp; policy</B><BR/><FONT POINT-SIZE="11">YAML scenarios • requirement IDs • RBAC role manifests • seeded presets<BR/>Boundary • partition • state • orthogonal L9 / pairwise • advisory AI context</FONT>>];
+  plan [fillcolor="#E0E7FF", color="#818CF8", label=<<B>Orchestration &amp; advisory intelligence</B><BR/><FONT POINT-SIZE="11">GitHub Actions (PR + nightly) • Jenkins / HyperExecute • compose.runners.yml<BR/>quality-core change-impact CLI • isolated fixtures • opt-in cloud CDP grid</FONT>>];
   specs -> plan;
-  web [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Web &amp; API</B><BR/><FONT POINT-SIZE="11">Playwright<BR/>axe-core • UI / API contracts</FONT>>];
-  mobile [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Native mobile</B><BR/><FONT POINT-SIZE="11">Mobilewright + ADB<BR/>Android • iOS template</FONT>>];
-  core [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Enterprise core</B><BR/><FONT POINT-SIZE="11">Node test • Pact • SQL<BR/>Events • payer • resilience</FONT>>];
-  nonfunc [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Specialized runners</B><BR/><FONT POINT-SIZE="11">k6 • Stryker • ZAP<BR/>Dependency audit / SBOM</FONT>>];
+  web [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Web &amp; hybrid API→UI</B><BR/><FONT POINT-SIZE="11">Playwright • hybrid gates • CWV<BR/>Network auditor • axe • 6 breakpoints<BR/>Fail-closed LocatorAdvisor</FONT>>];
+  mobile [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Native mobile</B><BR/><FONT POINT-SIZE="11">Mobilewright + ADB<BR/>Pinned Android APK<BR/>iOS user-app template</FONT>>];
+  core [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>API &amp; enterprise core</B><BR/><FONT POINT-SIZE="11">Ajv • header/redirect/link hygiene<BR/>Node test • Pact • SQL • Kafka<BR/>Payer • resilience • W3C trace</FONT>>];
+  nonfunc [fillcolor="#DBEAFE", color="#60A5FA", label=<<B>Specialized assurance</B><BR/><FONT POINT-SIZE="11">k6 • Stryker • passive ZAP<BR/>Secret scan • repo lint<BR/>Dependency audit / SBOM</FONT>>];
   {rank=same; web; mobile; core; nonfunc}
   plan -> {web mobile core nonfunc};
   web -> mobile -> core -> nonfunc [style=invis,weight=20];
-  targets [fillcolor="#DCFCE7", color="#4ADE80", label=<<B>Execution targets and service virtualization</B><BR/><FONT POINT-SIZE="11">Local Task Lab • synthetic payer / Pact mock • PostgreSQL / Kafka<BR/>Pinned Android APK • authorized iOS app • opt-in public demos<BR/>Performance and security probes restricted to owned services</FONT>>];
+  targets [fillcolor="#DCFCE7", color="#4ADE80", label=<<B>Execution targets &amp; service virtualization</B><BR/><FONT POINT-SIZE="11">Local Task Lab (127.0.0.1) • synthetic payer / Pact mock • PostgreSQL / Kafka<BR/>Pinned Android APK • authorized iOS app • opt-in remote CDP &amp; public demos<BR/>Performance and security probes restricted to owned services</FONT>>];
   {web mobile core nonfunc} -> targets;
-  evidence [fillcolor="#FEF3C7", color="#F59E0B", label=<<B>Independent evidence &amp; quality gates</B><BR/><FONT POINT-SIZE="11">Observed requirement / technique coverage • V8 / c8 code coverage<BR/>Mutation score • performance thresholds • failures / traces • raw artifacts</FONT>>];
+  evidence [fillcolor="#FEF3C7", color="#F59E0B", label=<<B>Fail-closed evidence &amp; quality gates</B><BR/><FONT POINT-SIZE="11">Observed requirement / technique coverage (rejects flaky, skipped &amp; healed runs)<BR/>V8 / c8 per-file coverage • mutation score • CWV / k6 thresholds • secret &amp; SBOM gates</FONT>>];
   targets -> evidence;
-  reports [fillcolor="#CCFBF1", color="#2DD4BF", label=<<B>Consolidated Allure reporting</B><BR/><FONT POINT-SIZE="11">Per-channel results • attachments • CI artifacts • reproducible evidence<BR/>Reports preserve failed and skipped outcomes</FONT>>];
+  reports [fillcolor="#CCFBF1", color="#2DD4BF", label=<<B>Consolidated reporting &amp; artifacts</B><BR/><FONT POINT-SIZE="11">Allure report • JUnit XML • execution JSON • Playwright traces &amp; opt-in video<BR/>Reports preserve failed, skipped and diagnostic outcomes without masking</FONT>>];
   evidence -> reports;
 }

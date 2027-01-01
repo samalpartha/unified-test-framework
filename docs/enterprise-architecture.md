@@ -1,5 +1,114 @@
 # Enterprise quality engineering architecture
 
+## System & Module Architecture
+
+```mermaid
+flowchart LR
+    subgraph CORE["packages/quality-core (Zero-Dependency Library)"]
+        DATA["data.mjs<br/>Synthetic Members · Reconcile<br/>FHIR Subset · X12 Envelope"]
+        QUAL["quality.mjs<br/>Catalog · Change-Impact<br/>Requirement Gate · Failure Taxonomy"]
+        RES["resilience.mjs<br/>Bounded Retry · Event Consumer<br/>Dead-Letter · Redaction · AI Eval"]
+        PAYER["payer.mjs<br/>Benefits · Enrollment<br/>Appeals · Pharmacy Rules"]
+        TRACE["trace.mjs<br/>W3C traceparent<br/>Correlated Spans"]
+        CLI["cli.mjs<br/>plan · benchmark"]
+    end
+
+    subgraph VERIFY["Executable Verification Suites"]
+        UNIT["Node Enterprise Tests<br/>tests/enterprise/*.test.mjs"]
+        PACT["Pact Consumer & Provider<br/>Loopback HTTP Contract"]
+        INFRA["Container Integration<br/>PostgreSQL 16 · Kafka 3.9"]
+        PACK["Tarball Smoke Test<br/>npm pack → isolated install"]
+    end
+
+    subgraph EVIDENCE["Auditable Artifacts"]
+        COV["c8 Per-File Coverage<br/>lines ≥85% · branches ≥70%"]
+        ALLURE["Allure + Raw JSON<br/>artifacts/enterprise/"]
+    end
+
+    CORE --> UNIT
+    CORE --> PACT
+    CORE --> INFRA
+    CORE --> PACK
+    UNIT --> COV
+    PACT --> ALLURE
+    INFRA --> ALLURE
+    PACK --> ALLURE
+    COV --> ALLURE
+
+    style CORE fill:#eef2ff,stroke:#6366f1,color:#1e1b4b
+    style VERIFY fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    style EVIDENCE fill:#ecfdf5,stroke:#059669,color:#064e3b
+```
+
+## End-to-End Hybrid Execution & Fail-Closed Evidence Sequence
+
+```mermaid
+sequenceDiagram
+    actor Dev as Developer / CI
+    participant Plan as Advisory Planner (quality-core)
+    participant API as Hybrid API Gate (request)
+    participant UI as Browser Engine (Playwright)
+    participant Adv as LocatorAdvisor (diagnose)
+    participant Rep as ExecutionReporter
+    participant Gate as Automation Coverage Gate
+
+    Dev->>Plan: Changed paths (advisory)
+    Plan-->>Dev: Risk-ordered impact plan
+    Dev->>API: Verify health, headers, latency, body
+    alt Precondition fails
+        API-->>Rep: Fail fast + hybrid-api-gate JSON
+        Note over API,UI: Skips browser startup on backend defect
+    else Precondition passes
+        API-->>UI: Proceed to browser workflow
+        UI->>UI: Collect CWV + audit outbound network
+        opt Primary locator misses
+            UI->>Adv: Probe 4 strategies (split, registry, fuzzy, region)
+            Adv-->>Rep: Attach locator-diagnostic JSON & fail closed in CI
+        end
+        UI-->>Rep: Record attempts, tags, annotations
+    end
+    Rep->>Gate: Write artifacts/execution.json + JUnit XML
+    Gate->>Gate: Verify cleanPass (no flaky, skipped, or locator-healed)
+    Gate-->>Dev: Gate pass/fail + consolidated Allure report
+```
+
+## Container & Cloud Execution Topology
+
+```mermaid
+flowchart TD
+    subgraph LOCAL["Local / CI Host"]
+        REPO["unified-test-framework"]
+    end
+
+    subgraph ENT_COMP["compose.enterprise.yml (Infra Targets)"]
+        PG["PostgreSQL 16<br/>127.0.0.1:55432"]
+        KF["Apache Kafka 3.9<br/>127.0.0.1:59092"]
+    end
+
+    subgraph RUN_COMP["compose.runners.yml (Test Runners)"]
+        SM["smoke / hybrid"]
+        WA["web-api + coverage gate"]
+        XB["cross-browser<br/>Chromium · Firefox · WebKit"]
+        AL["Allure Viewer<br/>127.0.0.1:5050"]
+    end
+
+    subgraph CLOUD["Opt-In Remote Execution (Env-Driven)"]
+        CDP["Remote CDP Grid<br/>CLOUD_WS_ENDPOINT / LambdaTest"]
+        HYP["HyperExecute Matrix<br/>examples/ci/hyperexecute.yaml"]
+    end
+
+    REPO --> ENT_COMP
+    REPO --> RUN_COMP
+    REPO -.->|Opt-in secrets| CLOUD
+    SM --> AL
+    WA --> AL
+    XB --> AL
+
+    style ENT_COMP fill:#ecfdf5,stroke:#059669,color:#064e3b
+    style RUN_COMP fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    style CLOUD fill:#f5f3ff,stroke:#7c3aed,color:#2e1065
+```
+
 ## Design decisions
 - Playwright and Mobilewright remain the UI/API/native execution engines. The core
   package contains independently testable utilities rather than a second automation engine.

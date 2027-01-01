@@ -27,9 +27,110 @@ The main branch provides the 19-case enterprise baseline. PR #5 adds 15 mandator
 
 ## Architecture
 
-![Logical architecture: specifications and risk-aware orchestration feed Playwright, Mobilewright, enterprise test modules and specialized runners; isolated targets feed evidence gates and consolidated Allure reports.](docs/architecture.svg)
+```mermaid
+flowchart TB
+    subgraph SPEC["1. Specification, Design & Policy Layer"]
+        direction LR
+        SDD["SDD Specs<br/>YAML · REQ-IDs · SDD-IDs"]
+        ROLES["Role Manifests & Presets<br/>RBAC JSON · Seeded Payloads"]
+        DESIGN["Systematic Test Design<br/>BVA · EP · State · OA L9 · Pairwise"]
+        AICONTEXT["Advisory AI Context<br/>AI_TEST_CONTEXT.md · KaneAI template"]
+    end
 
-The diagram is a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of the Web/API and native execution engines. The independently installable quality-core package provides data, resilience, payer, trace and test-selection utilities. PR #5 adds the healthcare interoperability and cross-format reconciliation oracles. Full suites remain the CI gate; changed-file selection is advisory. See [architecture decisions and production integration](docs/enterprise-architecture.md) and the [editable diagram source](docs/architecture.dot).
+    subgraph ORCH["2. Orchestration & Advisory Selection"]
+        direction LR
+        CI["CI / CD Pipelines<br/>GitHub Actions (PR + Nightly) · Jenkins · HyperExecute"]
+        RUNNERS["Local & Container Runners<br/>npm scripts · compose.runners.yml"]
+        IMPACT["Change-Impact Planner<br/>quality-core CLI (advisory)"]
+    end
+
+    subgraph EXEC["3. Execution Engines & Oracles"]
+        direction LR
+        WEB["Web & Hybrid (Playwright)<br/>Hybrid API→UI Gate · CWV · Network Auditor<br/>axe-core · 6-Breakpoint · Fail-Closed LocatorAdvisor"]
+        API["API & Hygiene<br/>Ajv Contracts · Header/Redirect/Link Hygiene<br/>RBAC Oracle · Seeded Exploration"]
+        MOB["Native Mobile (Mobilewright)<br/>ADB Activity Oracle · Android APK<br/>iOS User-App Template"]
+        ENT["Enterprise & Non-Functional<br/>quality-core · Pact · SQLite/Postgres/Kafka<br/>k6 · Stryker · Passive ZAP · Secret Scan · SBOM"]
+    end
+
+    subgraph TARGETS["4. Isolated Targets & Cloud Hooks"]
+        direction LR
+        LOCAL["Owned Loopback Services<br/>Task Lab (127.0.0.1) · Healthcare & Pact Mocks"]
+        INFRA["Container Infrastructure<br/>PostgreSQL 16 · Apache Kafka 3.9"]
+        EXT["Opt-In External / Cloud<br/>Pinned Android APK · Remote CDP Grid · Public Demos"]
+    end
+
+    subgraph GATES["5. Fail-Closed Quality Gates & Evidence"]
+        direction LR
+        COVGATE["Observed Coverage Gate<br/>Rejects skipped, missing, flaky & healed runs"]
+        CODEGATE["Code, Mutation & Security Gates<br/>V8/c8 Per-File · Stryker · Audit/SBOM · Secrets"]
+        REPORT["Consolidated Reporting<br/>Allure Report · JUnit XML · Traces · Raw JSON"]
+    end
+
+    SPEC --> ORCH
+    ORCH --> WEB
+    ORCH --> API
+    ORCH --> MOB
+    ORCH --> ENT
+    WEB --> LOCAL
+    WEB --> EXT
+    API --> LOCAL
+    API --> EXT
+    MOB --> EXT
+    ENT --> LOCAL
+    ENT --> INFRA
+    LOCAL --> GATES
+    INFRA --> GATES
+    EXT --> GATES
+    COVGATE --> REPORT
+    CODEGATE --> REPORT
+
+    style SPEC fill:#eef2ff,stroke:#6366f1,color:#1e1b4b
+    style ORCH fill:#f5f3ff,stroke:#7c3aed,color:#2e1065
+    style EXEC fill:#eff6ff,stroke:#2563eb,color:#1e3a8a
+    style TARGETS fill:#ecfdf5,stroke:#059669,color:#064e3b
+    style GATES fill:#fffbeb,stroke:#d97706,color:#78350f
+    style COVGATE fill:#fef3c7,stroke:#d97706,color:#78350f
+    style CODEGATE fill:#fef3c7,stroke:#d97706,color:#78350f
+    style REPORT fill:#0f766e,stroke:#0f766e,color:#ffffff
+```
+
+### Quality Gate & Execution Flow
+
+```mermaid
+flowchart LR
+    TRIGGER["Push / PR / Nightly"] --> STATIC["Static Gates<br/>typecheck · lint · secrets<br/>spec:validate · unit (38)"]
+    STATIC --> BVT["Fast Gates<br/>BVT · Hybrid API→UI"]
+    BVT --> FULL["Full Local Regression<br/>Web + API (85) · Enterprise Core"]
+    TRIGGER --> SPECIAL["Parallel Assurance<br/>Postgres/Kafka · Mutation · k6 · SBOM"]
+    TRIGGER -.->|PR / Dispatch| ANDROID["Android Emulator"]
+    TRIGGER -.->|Nightly / Dispatch| NIGHTLY["Cross-Browser · Passive ZAP"]
+
+    FULL --> CHECK{"Fail-Closed Gate<br/>cleanPass only<br/>0 flaky · 0 healed · 100% REQ"}
+    SPECIAL --> CHECK
+    ANDROID --> CHECK
+    NIGHTLY --> CHECK
+
+    CHECK -->|Pass| MERGE["Release Evidence<br/>Allure · JUnit XML · Artifacts"]
+    CHECK -->|Fail| BLOCK["Block Promotion<br/>Preserve Full Diagnostics"]
+
+    style TRIGGER fill:#4f46e5,stroke:#4f46e5,color:#ffffff
+    style STATIC fill:#2563eb,stroke:#2563eb,color:#ffffff
+    style BVT fill:#0891b2,stroke:#0891b2,color:#ffffff
+    style FULL fill:#0284c7,stroke:#0284c7,color:#ffffff
+    style CHECK fill:#d97706,stroke:#b45309,color:#ffffff
+    style MERGE fill:#059669,stroke:#047857,color:#ffffff
+    style BLOCK fill:#dc2626,stroke:#b91c1c,color:#ffffff
+```
+
+| Layer | Responsibility | Key Components |
+|---|---|---|
+| **Specification & Design** | Requirements, RBAC rules, deterministic inputs, test techniques | `specs/task-lab.yaml`, `specs/roles/*.json`, `src/design/techniques.ts`, `src/data/presets.ts` |
+| **Orchestration** | Tiered execution, containerized runs, advisory change-impact | `.github/workflows/web-api.yml`, `compose.runners.yml`, `examples/ci/`, `packages/quality-core/cli.mjs` |
+| **Execution Engines** | Channel-native test execution and specialized oracles | Playwright (`src/web/`, `src/api/`), Mobilewright (`src/mobile/`), k6, Stryker, ZAP |
+| **Targets & Virtualization** | Isolated, deterministic systems under test | `demo/server.mjs` (127.0.0.1), Pact provider mock, `compose.enterprise.yml` (Postgres + Kafka) |
+| **Fail-Closed Gates & Evidence** | Observed coverage, strict pass criteria, auditable reports | `scripts/automation-coverage.mjs`, `scripts/coverage.mjs`, `scripts/secret-scan.mjs`, Allure + JUnit |
+
+The diagrams represent a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of Web/API and native execution engines; `quality-core` remains a dependency-free library of enterprise utilities. Full suites remain the CI gate; changed-file selection and AI PR validation are strictly advisory. See [enterprise architecture diagrams & boundaries](docs/enterprise-architecture.md), [workflow diagrams & tag taxonomy](docs/TEST_STRATEGY.md), and the [Graphviz source](docs/architecture.dot) ([SVG](docs/architecture.svg)).
 
 ## Capability matrix
 
