@@ -9,3 +9,4 @@ allure-report/
 artifacts/
 reports/
 .stryker-tmp/
+.stryker-tmp-*/

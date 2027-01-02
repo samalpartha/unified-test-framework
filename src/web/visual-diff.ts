@@ -1,4 +1,4 @@
-import { inflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
 
 export interface DecodedPng {
   readonly width: number;
@@ -160,4 +160,100 @@ export function comparePngBuffers(
     diffRatio,
     maxDiffRatio,
   };
+}
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buf: Buffer): number {
+  let c = 0xffffffff;
+  for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type: string, data: Buffer): Buffer {
+  const typeBuf = Buffer.from(type, 'ascii');
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
+  return Buffer.concat([len, typeBuf, data, crc]);
+}
+
+/** Encodes an 8-bit RGBA pixel buffer into a valid PNG image with zero external dependencies. */
+export function encodeRgbaPng(width: number, height: number, rgba: Uint8Array): Buffer {
+  if (!Number.isInteger(width) || width < 1 || !Number.isInteger(height) || height < 1) {
+    throw new Error('Invalid PNG dimensions');
+  }
+  if (rgba.length !== width * height * 4) {
+    throw new Error(`Expected ${width * height * 4} RGBA bytes, received ${rgba.length}`);
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // 8-bit depth
+  ihdr[9] = 6; // RGBA
+  const stride = width * 4;
+  const raw = Buffer.alloc(height * (stride + 1));
+  for (let y = 0; y < height; y++) {
+    const rowStart = y * (stride + 1);
+    raw[rowStart] = 0; // filter None
+    raw.set(rgba.subarray(y * stride, (y + 1) * stride), rowStart + 1);
+  }
+  return Buffer.concat([
+    Buffer.from(PNG_SIGNATURE),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', deflateSync(raw)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+/**
+ * Compares two PNG screenshots and synthesizes a highlighted diff PNG where mismatched pixels
+ * render in crimson over a dimmed grayscale background (null when dimensions differ).
+ */
+export function createDiffPngBuffer(
+  baseline: Uint8Array,
+  candidate: Uint8Array,
+  options: { maxDiffRatio?: number; channelTolerance?: number } = {},
+): { result: VisualDiffResult; diffPng: Buffer | null } {
+  const result = comparePngBuffers(baseline, candidate, options);
+  if (result.dimensionMismatch) return { result, diffPng: null };
+
+  const tolerance = options.channelTolerance ?? 2;
+  const a = decodePng(baseline);
+  const b = decodePng(candidate);
+  const out = new Uint8Array(a.width * a.height * 4);
+
+  for (let i = 0; i < a.width * a.height; i++) {
+    const idxA = i * a.channels;
+    const idxB = i * b.channels;
+    const dst = i * 4;
+    const dr = Math.abs(a.data[idxA] - b.data[idxB]);
+    const dg = Math.abs(a.data[idxA + 1] - b.data[idxB + 1]);
+    const db = Math.abs(a.data[idxA + 2] - b.data[idxB + 2]);
+    const da = a.channels === 4 && b.channels === 4 ? Math.abs(a.data[idxA + 3] - b.data[idxB + 3]) : 0;
+
+    if (dr > tolerance || dg > tolerance || db > tolerance || da > tolerance) {
+      out[dst] = 239;
+      out[dst + 1] = 68;
+      out[dst + 2] = 68;
+      out[dst + 3] = 255;
+    } else {
+      const lum = Math.round((b.data[idxB] * 0.299 + b.data[idxB + 1] * 0.587 + b.data[idxB + 2] * 0.114) * 0.45);
+      out[dst] = lum;
+      out[dst + 1] = lum;
+      out[dst + 2] = lum;
+      out[dst + 3] = 255;
+    }
+  }
+
+  return { result, diffPng: encodeRgbaPng(a.width, a.height, out) };
 }

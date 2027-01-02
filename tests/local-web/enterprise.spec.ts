@@ -1,6 +1,6 @@
 import {test,expect} from '../../src/fixtures/local';
 import {createHash} from 'node:crypto';
-import {comparePngBuffers} from '../../src/web/visual-diff';
+import {comparePngBuffers,createDiffPngBuffer} from '../../src/web/visual-diff';
 
 test('visual stability and visible change sentinel',{tag:['@visual','@regression']},async({page,session},info)=>{
   await page.goto('/?session='+session);
@@ -18,12 +18,14 @@ test('visual stability and visible change sentinel',{tag:['@visual','@regression
   await expect(page.getByTestId('task')).toContainText('Visual sentinel');
   const changed=await page.screenshot(options);
   expect(digest(changed)).not.toBe(digest(first));
-  const changedDiff=comparePngBuffers(first,changed,{maxDiffRatio:0});
+  const {result:changedDiff,diffPng}=createDiffPngBuffer(first,changed,{maxDiffRatio:0});
   expect(changedDiff.passed).toBe(false);
   expect(changedDiff.mismatchedPixels).toBeGreaterThan(0);
+  expect(diffPng).not.toBeNull();
   await info.attach('visual-diff-metrics',{body:JSON.stringify({identicalDiff,changedDiff},null,2),contentType:'application/json'});
   await info.attach('same-run-reference',{body:first,contentType:'image/png'});
   await info.attach('changed-render',{body:changed,contentType:'image/png'});
+  await info.attach('visual-diff-highlight',{body:diffPng!,contentType:'image/png'});
 });
 test('localized browser input, currency, date and responsive width',{tag:['@localization','@compatibility','@regression']},async({browser,baseURL,session},info)=>{
   const context=await browser.newContext({locale:'fr-FR',timezoneId:'Europe/Paris',viewport:{width:375,height:812}});

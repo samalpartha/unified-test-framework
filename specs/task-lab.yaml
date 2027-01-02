@@ -58,3 +58,49 @@ scenarios:
       - {action: mockClaimTransition, claimStatus: completed, status: 409}
       - {action: mockClaimTransition, claimStatus: in-review, status: 200}
       - {action: mockClaimTransition, claimStatus: completed, status: 200}
+
+  - id: SDD-API-003
+    requirement: REQ-CONTRACT-001
+    channel: api
+    title: Core endpoints honor OpenAPI 3.1 contract and security header hygiene
+    tags: ["@openapi", "@contract", "@hygiene", "@security", "@regression"]
+    steps:
+      - {action: checkHeaders, path: /health}
+      - {action: checkOpenApi, method: GET, path: /health, status: 200}
+      - {action: checkOpenApi, method: GET, path: /api/experiment, status: 200}
+      - {action: checkOpenApi, method: GET, path: /api/todos, status: 200}
+
+  - id: SDD-API-004
+    requirement: REQ-SEC-001
+    channel: api
+    title: Operator role is denied unauthorized admin access per declarative RBAC manifest
+    tags: ["@security", "@negative", "@regression"]
+    steps:
+      - {action: checkRoleDenied, role: operator, resource: admin, roleAction: read, path: /api/admin}
+      - {action: checkOpenApi, method: GET, path: /api/admin, status: 401}
+
+  - id: SDD-WEB-002
+    requirement: REQ-HYBRID-001
+    channel: web
+    title: Hybrid API precondition gate unlocks UI workflow within CWV and transfer budgets
+    tags: ["@hybrid", "@cwv", "@performance", "@integration", "@regression"]
+    steps:
+      - {action: hybridGate, path: /health, status: 200}
+      - {action: hybridGate, path: /, status: 200}
+      - {action: open}
+      - {action: assertCwv, maxTtfbMs: 1000, maxTransferBytes: 512000}
+      - {action: add, title: SDD hybrid task}
+      - {action: visible, text: SDD hybrid task (active)}
+      - {action: count, count: 1}
+
+  - id: SDD-WEB-003
+    requirement: REQ-ACCESSIBILITY-001
+    channel: web
+    title: Dynamic task mutations preserve zero WCAG 2.1 A/AA automated violations
+    tags: ["@accessibility", "@regression"]
+    steps:
+      - {action: open}
+      - {action: add, title: Accessible dynamic task}
+      - {action: complete, title: Accessible dynamic task}
+      - {action: visible, text: Accessible dynamic task (completed)}
+      - {action: checkA11y}

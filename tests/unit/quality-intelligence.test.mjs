@@ -6,6 +6,7 @@ import {
   expectedAuthorizationStatus,
   isAllowed,
   loadAllRoleManifests,
+  loadRoleManifest,
   validateRoleManifest,
 } from '../../src/data/roles.ts';
 import { createMalformedBodyPresets, createTitlePresets } from '../../src/data/presets.ts';
@@ -26,9 +27,11 @@ test('LocatorRegistry registers unique alternatives and rejects malformed input'
     { selector: '[data-testid="cta"]', reason: 'testid' },
   ]);
   assert.equal(reg.lookup('button.old').length, 2);
+  assert.equal(reg.entries()['button.old'].length, 2);
   assert.deepEqual(reg.lookup('missing'), []);
   assert.throws(() => reg.register('', [{ selector: '#x', reason: 'bad' }]));
   assert.throws(() => reg.register('#x', []));
+  assert.deepEqual(splitTopLevelSelector('a[title="x\\"y,z"], b'), ['a[title="x\\"y,z"]', 'b']);
 });
 
 test('resolveAdvisorMode forces fail-closed diagnose mode in CI', () => {
@@ -62,6 +65,14 @@ test('role manifests load, validate strictly and enforce fail-closed authorizati
   assert.equal(expectedAuthorizationStatus(readonly, 'todos', 'delete'), 403);
 
   assert.throws(() => validateRoleManifest(null));
+  assert.throws(() => validateRoleManifest({ version: 2, role: 'x' }));
+  assert.throws(() => validateRoleManifest({ version: 1, role: 'Bad Role' }));
+  assert.throws(() => validateRoleManifest({ version: 1, role: 'okrole', description: '' }));
+  assert.throws(() => validateRoleManifest({ version: 1, role: 'okrole', description: 'd', scopes: [] }));
+  assert.throws(() => validateRoleManifest({ version: 1, role: 'okrole', description: 'd', scopes: ['a'], permissions: null }));
+  assert.throws(() => validateRoleManifest({ version: 1, role: 'okrole', description: 'd', scopes: ['a'], permissions: {}, forbiddenResources: 'bad' }));
+  assert.throws(() => validateRoleManifest({ version: 1, role: 'okrole', description: 'd', scopes: ['a'], permissions: {}, forbiddenResources: [], expectedHttpStatus: { allowed: 500, denied: 200 } }));
+  assert.throws(() => loadRoleManifest('../escape'));
   assert.throws(() =>
     validateRoleManifest({
       version: 1,

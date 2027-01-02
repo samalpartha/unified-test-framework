@@ -1,55 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deflateSync } from 'node:zlib';
 import { createOpenApiValidator, loadOpenApiSpec } from '../../src/api/openapi-validator.ts';
-import { analyzeFlakeHistory, validateQuarantineManifest } from '../../src/quality/flake-tracker.ts';
-import { comparePngBuffers, decodePng } from '../../src/web/visual-diff.ts';
+import { analyzeFlakeHistory, loadQuarantineManifest, validateQuarantineManifest } from '../../src/quality/flake-tracker.ts';
+import { comparePngBuffers, createDiffPngBuffer, decodePng, encodeRgbaPng } from '../../src/web/visual-diff.ts';
 import { buildQualityScorecard, formatScorecardMarkdown } from '../../scripts/quality-scorecard.mjs';
 
 function makePng(width, height, rgba) {
-  const crcTable = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    crcTable[i] = c >>> 0;
-  }
-  const crc32 = (buf) => {
-    let c = 0xffffffff;
-    for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
-    return (c ^ 0xffffffff) >>> 0;
-  };
-  const chunk = (type, data) => {
-    const typeBuf = Buffer.from(type, 'ascii');
-    const len = Buffer.alloc(4);
-    len.writeUInt32BE(data.length, 0);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
-    return Buffer.concat([len, typeBuf, data, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bitDepth
-  ihdr[9] = 6; // RGBA
-  const stride = width * 4;
-  const raw = Buffer.alloc(height * (stride + 1));
-  for (let y = 0; y < height; y++) {
-    raw[y * (stride + 1)] = 0;
-    for (let x = 0; x < width; x++) {
-      const src = (y * width + x) * 4;
-      const dst = y * (stride + 1) + 1 + x * 4;
-      raw[dst] = rgba[src];
-      raw[dst + 1] = rgba[src + 1];
-      raw[dst + 2] = rgba[src + 2];
-      raw[dst + 3] = rgba[src + 3];
-    }
-  }
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
+  return encodeRgbaPng(width, height, rgba);
 }
 
 test('OpenAPI 3.1 validator enforces operations, statuses, content-type and schema drift', () => {
@@ -110,6 +67,27 @@ test('Flake tracker computes rates/p95 and enforces time-boxed fail-closed quara
   assert.equal(expiredManifest.valid, false);
   assert.equal(expiredManifest.expired.length, 1);
 
+  assert.equal(validateQuarantineManifest(null, now).valid, false);
+  assert.equal(validateQuarantineManifest({ version: 2, entries: 'bad' }, now).valid, false);
+  assert.equal(
+    validateQuarantineManifest(
+      {
+        version: 1,
+        entries: [
+          null,
+          { id: 'missing-fields' },
+          { id: 'bad-date', reason: 'r', owner: '@qa', issue: '#2', expiresAt: 'not-a-date' },
+          { id: 'dup', reason: 'r', owner: '@qa', issue: '#3', expiresAt: '2027-03-01T00:00:00Z' },
+          { id: 'dup', reason: 'r', owner: '@qa', issue: '#3', expiresAt: '2027-03-01T00:00:00Z' },
+        ],
+      },
+      now,
+    ).valid,
+    false,
+  );
+  assert.equal(validateQuarantineManifest(loadQuarantineManifest(), now).valid, true);
+  assert.equal(analyzeFlakeHistory([], { nowIso: now }).gate, true);
+
   const runs = [
     {
       version: 1,
@@ -157,15 +135,19 @@ test('PNG visual diff compares buffers accurately and detects pixel and dimensio
   assert.equal(same.passed, true);
   assert.equal(same.mismatchedPixels, 0);
 
-  const diff = comparePngBuffers(red, oneChanged, { maxDiffRatio: 0.1 });
+  const { result: diff, diffPng } = createDiffPngBuffer(red, oneChanged, { maxDiffRatio: 0.1 });
   assert.equal(diff.passed, false);
   assert.equal(diff.mismatchedPixels, 1);
   assert.equal(diff.diffRatio, 0.25);
+  assert.ok(diffPng && decodePng(diffPng).width === 2);
 
-  const dim = comparePngBuffers(red, bigger);
-  assert.equal(dim.passed, false);
-  assert.equal(dim.dimensionMismatch, true);
+  const dim = createDiffPngBuffer(red, bigger);
+  assert.equal(dim.result.passed, false);
+  assert.equal(dim.result.dimensionMismatch, true);
+  assert.equal(dim.diffPng, null);
   assert.throws(() => decodePng(Buffer.from('not-a-png')));
+  assert.throws(() => encodeRgbaPng(0, 2, new Uint8Array(0)));
+  assert.throws(() => encodeRgbaPng(2, 2, new Uint8Array(4)));
 });
 
 test('Unified Quality Scorecard distinguishes PASS, INCOMPLETE and BLOCKED honestly', () => {

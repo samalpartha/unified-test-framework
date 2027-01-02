@@ -40,7 +40,25 @@ async function browserReport(){
   return {entries,summary:summary(dir)};
 }
 rmSync(root,{recursive:true,force:true});mkdirSync(root,{recursive:true});
-const scopes={unit:['demo/domain.mjs','demo/experiment.mjs','src/design/techniques.ts','src/sdd/spec.ts','scripts/allure-result.mjs'],server:['demo/server.mjs','demo/domain.mjs','demo/experiment.mjs','demo/healthcare.mjs'],browser:['demo/app.js']};
+const scopes={
+  unit:[
+    'demo/domain.mjs',
+    'demo/experiment.mjs',
+    'src/design/techniques.ts',
+    'src/sdd/spec.ts',
+    'scripts/allure-result.mjs',
+    'src/api/openapi-validator.ts',
+    'src/config/cloud-grid.ts',
+    'src/config/viewports.ts',
+    'src/data/presets.ts',
+    'src/data/roles.ts',
+    'src/quality/flake-tracker.ts',
+    'src/web/locator-registry.ts',
+    'src/web/visual-diff.ts',
+  ],
+  server:['demo/server.mjs','demo/domain.mjs','demo/experiment.mjs','demo/healthcare.mjs'],
+  browser:['demo/app.js']
+};
 const result={thresholds,scopes,results:{}};
 const unitDir=join(root,'unit'),serverDir=join(root,'server');
 for(const [name,dir,command,includes] of [['unit',unitDir,'test:unit',scopes.unit],['server',serverDir,'test',scopes.server]]){

@@ -122,6 +122,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:mutation
+      - name: Run nightly oracle mutation suite
+        if: github.event_name == 'schedule'
+        run: npm run test:mutation:oracles
       - uses: actions/upload-artifact@v4
         if: always()
         with:

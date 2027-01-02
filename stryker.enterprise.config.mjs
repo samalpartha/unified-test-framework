@@ -1,0 +1,20 @@
+export default {
+  mutate: [
+    'packages/quality-core/data.mjs',
+    'packages/quality-core/quality.mjs',
+    'packages/quality-core/resilience.mjs',
+    'packages/quality-core/payer.mjs',
+  ],
+  ignorePatterns: ['/.env', '/artifacts', '/allure-results', '/allure-report', '/playwright-report', '/mobilewright-report', '/test-results', '/docs/demo'],
+  testRunner: 'command',
+  commandRunner: { command: 'npm run test:enterprise' },
+  coverageAnalysis: 'off',
+  reporters: ['clear-text', 'json', 'html'],
+  jsonReporter: { fileName: 'reports/mutation/enterprise-mutation.json' },
+  htmlReporter: { fileName: 'reports/mutation/enterprise.html' },
+  thresholds: { high: 85, low: 75, break: 75 },
+  concurrency: 2,
+  timeoutMS: 20000,
+  tempDirName: '.stryker-tmp-enterprise',
+  cleanTempDir: true,
+};
