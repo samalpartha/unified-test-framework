@@ -142,7 +142,7 @@ npm run report:allure
 |---|---|---|
 | Database/ETL/DR | SQLite constraints, transactions, incremental ETL, reconciliation, backup restore; Postgres integration | No Oracle, mainframe, production backup service |
 | Contract/mock data | Pact mock and provider verification, synthetic data generator, loopback HTTP service | No broker, production provider or real member data |
-| Interoperability | FHIR resource subset and X12 transaction-set envelope checks | Not full FHIR profile or X12 guide conformance |
+| Interoperability | FHIR resource graph, X12 transaction-set correlation, HL7 v2 ADT/ACK, cross-format ledger and transactional HTTP/SQLite replay | Synthetic fixtures only; not full HL7/FHIR profile or X12 guide conformance |
 | Events | Duplicate, stale, out-of-order, retry, dead letter; Kafka integration | In-memory model is not crash-durable; production processing requires transactional inbox/outbox |
 | Security/privacy | Auth rejection, idempotency conflicts, structured field redaction, existing API checks, SBOM/audit; optional passive ZAP | Redaction only covers named structured keys, not free text; no penetration test or compliance certification |
 | Resilience | HTTP 503/retry, application idempotency and SQL restore | No load/chaos against external services |
@@ -170,6 +170,8 @@ containerized local core run, build the repository Dockerfile with
 `docker build -t unified-quality .` and run `docker run --rm unified-quality`.
 The PostgreSQL/Kafka Compose profile is distinct from the core container.
 See [ADR 0001](adr/0001-enterprise-core.md).
+
+See [Healthcare interoperability and enterprise assurance](HEALTHCARE_INTEROPERABILITY.md) for mandatory health exchange scenarios and production boundaries.
 
 Synthetic payer examples cover enrollment overlap, claims cost-sharing arithmetic,
 appeal state transitions and pharmacy authorization boundaries. These invented test

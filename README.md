@@ -14,16 +14,17 @@ An MIT-licensed, specification-driven quality engineering reference framework fo
 
 ## Project status
 
-Snapshot: December 27, 2026 (US Eastern time). Green CI is evidence for the exact tested revision, not independent adoption, production certification or a promise of regulatory compliance.
+Green CI is evidence for the exact tested revision, not independent adoption, production certification or a promise of regulatory compliance.
 
-| Milestone | State at snapshot | Evidence |
+| Milestone | State on `main` | Evidence |
 |---|---|---|
 | Web, API, Android and enterprise foundation | Merged into main | [Enterprise upgrade #2](https://github.com/samalpartha/unified-test-framework/pull/2) |
 | Fail-closed reconciliation, test impact selection and dependency remediation | Merged into main | [PR #3](https://github.com/samalpartha/unified-test-framework/pull/3), [full run #64](https://github.com/samalpartha/unified-test-framework/actions/runs/52217096081) |
-| CI supply-chain hardening | CI-validated, pending merge at snapshot | [PR #4](https://github.com/samalpartha/unified-test-framework/pull/4), [full run #67](https://github.com/samalpartha/unified-test-framework/actions/runs/52217639828) |
-| Healthcare interoperability and enterprise assurance extension | CI-validated, pending merge at snapshot | [PR #5](https://github.com/samalpartha/unified-test-framework/pull/5), [full run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002) |
+| CI supply-chain hardening (45 immutable SHA pins + `persist-credentials: false`) | Merged into main | [Run #89](https://github.com/samalpartha/unified-test-framework/actions/runs/53243162631) (supersedes [PR #4](https://github.com/samalpartha/unified-test-framework/pull/4)) |
+| Waves A–C: Hybrid API→UI, CWV, Network, OpenAPI 3.1, JWT/RBAC, WCAG 2.2, SSE, AI Eval, OTLP, Scorecard & `utf` CLI | Merged into main | [Run #89](https://github.com/samalpartha/unified-test-framework/actions/runs/53243162631): 102/102 Web+API, 49/49 Unit, 71/71 Mutants, 4/4 Infra |
+| Healthcare interoperability, durable production assurance & SMART/Ed25519 signed release evidence | Merged into main (PRs #5, #6, #7) | 70/70 enterprise catalog across 10 `quality-core` modules; [Interoperability](docs/HEALTHCARE_INTEROPERABILITY.md), [Production Assurance](docs/PRODUCTION_ASSURANCE.md), [SMART & Signed Release](docs/SMART_AND_SIGNED_RELEASE.md) |
 
-The main branch provides the 19-case enterprise baseline. PR #5 adds 15 mandatory healthcare cases for a 34-case enterprise catalog; until the PR merges, use the PR branch for those new capabilities. PR #4 independently migrates seven GitHub Actions to Node.js 24, pins 45 references to full commit SHAs and disables persisted checkout credentials across 11 jobs. Neither pending set is represented as already merged.
+The `main` branch now includes the full **70-case enterprise catalog** (19 baseline + 15 healthcare interoperability + 16 durable production assurance + 20 SMART-inspired access and Ed25519 signed release attestation cases), **102 Playwright Web/API checks**, **49 unit tests**, **14 c8-gated framework modules**, and **45 SHA-pinned GitHub Actions** across all 11 CI jobs.
 
 ## Architecture
 
@@ -39,31 +40,31 @@ flowchart TB
 
     subgraph ORCH["2. Orchestration & Advisory Selection"]
         direction LR
-        CI["CI / CD Pipelines<br/>GitHub Actions (PR + Nightly) · Jenkins · HyperExecute"]
-        RUNNERS["Local & Container Runners<br/>npm scripts · compose.runners.yml"]
-        IMPACT["Change-Impact Planner<br/>quality-core CLI (advisory)"]
+        CI["CI / CD Pipelines<br/>GitHub Actions (45 SHA-pinned · PR + Nightly) · Jenkins · HyperExecute"]
+        RUNNERS["Local & Container Runners<br/>utf CLI · npm scripts · compose.runners.yml"]
+        IMPACT["Change-Impact Planners<br/>quality-core CLI · git-diff impact mapper (advisory)"]
     end
 
     subgraph EXEC["3. Execution Engines & Oracles"]
         direction LR
-        WEB["Web & Hybrid (Playwright)<br/>Hybrid API→UI Gate · CWV · Network Auditor<br/>axe-core · 6-Breakpoint · Fail-Closed LocatorAdvisor"]
-        API["API & Hygiene<br/>Ajv Contracts · Header/Redirect/Link Hygiene<br/>RBAC Oracle · Seeded Exploration"]
+        WEB["Web & Hybrid (Playwright)<br/>Hybrid API→UI · CWV · Network · Chaos · Memory<br/>WCAG 2.2 · 6-Breakpoint · PNG Diff · Fail-Closed LocatorAdvisor"]
+        API["API, Contracts & Real-Time<br/>OpenAPI 3.1 + Fuzzer · SSE Stream & Replay<br/>Live HS256 JWT/RBAC · PII Redactor · Hygiene"]
         MOB["Native Mobile (Mobilewright)<br/>ADB Activity Oracle · Android APK<br/>iOS User-App Template"]
-        ENT["Enterprise & Non-Functional<br/>quality-core · Pact · SQLite/Postgres/Kafka<br/>k6 · Stryker · Passive ZAP · Secret Scan · SBOM"]
+        ENT["Enterprise & Non-Functional<br/>quality-core (10 modules · 70 cases) · Pact · SQLite/Postgres/Kafka<br/>k6 · Stryker (100%) · Passive ZAP · Secret Scan · SBOM"]
     end
 
     subgraph TARGETS["4. Isolated Targets & Cloud Hooks"]
         direction LR
-        LOCAL["Owned Loopback Services<br/>Task Lab (127.0.0.1) · Healthcare & Pact Mocks"]
+        LOCAL["Owned Loopback Services<br/>Task Lab (127.0.0.1) · Healthcare, SMART & Pact Mocks"]
         INFRA["Container Infrastructure<br/>PostgreSQL 16 · Apache Kafka 3.9"]
         EXT["Opt-In External / Cloud<br/>Pinned Android APK · Remote CDP Grid · Public Demos"]
     end
 
     subgraph GATES["5. Fail-Closed Quality Gates & Evidence"]
         direction LR
-        COVGATE["Observed Coverage Gate<br/>Rejects skipped, missing, flaky & healed runs"]
-        CODEGATE["Code, Mutation & Security Gates<br/>V8/c8 Per-File · Stryker · Audit/SBOM · Secrets"]
-        REPORT["Consolidated Reporting<br/>Allure Report · JUnit XML · Traces · Raw JSON"]
+        COVGATE["Observed Coverage & Flake Gates<br/>Rejects skipped, missing, flaky, expired quarantine & healed runs"]
+        CODEGATE["Code, Mutation, Security & Attestation Gates<br/>V8/c8 Per-File · Stryker · Audit/SBOM · Secrets · Ed25519 Signed Evidence"]
+        REPORT["Consolidated Reporting<br/>Unified Quality Scorecard · Allure · JUnit XML · OTLP Spans"]
     end
 
     SPEC --> ORCH
@@ -98,19 +99,19 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    TRIGGER["Push / PR / Nightly"] --> STATIC["Static Gates<br/>typecheck · lint · secrets<br/>spec:validate · unit (38)"]
+    TRIGGER["Push / PR / Nightly"] --> STATIC["Static Gates<br/>typecheck · lint · secrets<br/>spec:validate · unit (49)"]
     STATIC --> BVT["Fast Gates<br/>BVT · Hybrid API→UI"]
-    BVT --> FULL["Full Local Regression<br/>Web + API (85) · Enterprise Core"]
-    TRIGGER --> SPECIAL["Parallel Assurance<br/>Postgres/Kafka · Mutation · k6 · SBOM"]
+    BVT --> FULL["Full Local Regression<br/>Web + API (102) · Enterprise (70)"]
+    TRIGGER --> SPECIAL["Parallel Assurance<br/>Postgres/Kafka (4) · Mutation (71/71) · k6 · SBOM"]
     TRIGGER -.->|PR / Dispatch| ANDROID["Android Emulator"]
-    TRIGGER -.->|Nightly / Dispatch| NIGHTLY["Cross-Browser · Passive ZAP"]
+    TRIGGER -.->|Nightly / Dispatch| NIGHTLY["Cross-Browser · Passive ZAP · Oracle Mutation"]
 
     FULL --> CHECK{"Fail-Closed Gate<br/>cleanPass only<br/>0 flaky · 0 healed · 100% REQ"}
     SPECIAL --> CHECK
     ANDROID --> CHECK
     NIGHTLY --> CHECK
 
-    CHECK -->|Pass| MERGE["Release Evidence<br/>Allure · JUnit XML · Artifacts"]
+    CHECK -->|Pass| MERGE["Release Evidence<br/>Scorecard · Allure · JUnit · OTLP · Signed Manifest"]
     CHECK -->|Fail| BLOCK["Block Promotion<br/>Preserve Full Diagnostics"]
 
     style TRIGGER fill:#4f46e5,stroke:#4f46e5,color:#ffffff
@@ -124,13 +125,13 @@ flowchart LR
 
 | Layer | Responsibility | Key Components |
 |---|---|---|
-| **Specification & Design** | Requirements, RBAC rules, deterministic inputs, test techniques | `specs/task-lab.yaml`, `specs/roles/*.json`, `src/design/techniques.ts`, `src/data/presets.ts` |
-| **Orchestration** | Tiered execution, containerized runs, advisory change-impact | `.github/workflows/web-api.yml`, `compose.runners.yml`, `examples/ci/`, `packages/quality-core/cli.mjs` |
-| **Execution Engines** | Channel-native test execution and specialized oracles | Playwright (`src/web/`, `src/api/`), Mobilewright (`src/mobile/`), k6, Stryker, ZAP |
-| **Targets & Virtualization** | Isolated, deterministic systems under test | `demo/server.mjs` (127.0.0.1), Pact provider mock, `compose.enterprise.yml` (Postgres + Kafka) |
-| **Fail-Closed Gates & Evidence** | Observed coverage, strict pass criteria, auditable reports | `scripts/automation-coverage.mjs`, `scripts/coverage.mjs`, `scripts/secret-scan.mjs`, Allure + JUnit |
+| **Specification & Design** | Requirements, RBAC rules, deterministic inputs, AI golden evals, quarantine policy | `specs/task-lab.yaml`, `specs/roles/*.json`, `specs/ai-eval-golden.json`, `specs/quarantine.json`, `src/design/techniques.ts` |
+| **Orchestration** | Tiered execution, containerized runs, advisory change-impact | `.github/workflows/web-api.yml`, `scripts/utf-cli.mjs`, `compose.runners.yml`, `examples/ci/` |
+| **Execution Engines** | Channel-native test execution and specialized oracles | Playwright (`src/web/`, `src/api/`), Mobilewright (`src/mobile/`), `packages/quality-core/` (10 modules), k6, Stryker, ZAP |
+| **Targets & Virtualization** | Isolated, deterministic systems under test | `demo/server.mjs` (127.0.0.1), Healthcare/SMART/Pact mocks, `compose.enterprise.yml` (Postgres + Kafka) |
+| **Fail-Closed Gates & Evidence** | Observed coverage, strict pass criteria, signed & auditable reports | `scripts/automation-coverage.mjs`, `scripts/coverage.mjs`, `scripts/quality-scorecard.mjs`, `scripts/secret-scan.mjs`, Allure + JUnit + OTLP |
 
-The diagrams represent a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of Web/API and native execution engines; `quality-core` remains a dependency-free library of enterprise utilities. Full suites remain the CI gate; changed-file selection and AI PR validation are strictly advisory. See [enterprise architecture diagrams & boundaries](docs/enterprise-architecture.md), [workflow diagrams & tag taxonomy](docs/TEST_STRATEGY.md), and the [Graphviz source](docs/architecture.dot) ([SVG](docs/architecture.svg)).
+The diagrams represent a logical view, not a claim that every runner targets every service. Playwright and Mobilewright retain ownership of Web/API and native execution engines; `quality-core` remains a dependency-free library of 10 enterprise modules. Full suites remain the CI gate; changed-file selection and AI PR validation are strictly advisory. See [enterprise architecture diagrams & boundaries](docs/enterprise-architecture.md), [workflow diagrams & tag taxonomy](docs/TEST_STRATEGY.md), and the [Graphviz source](docs/architecture.dot) ([SVG](docs/architecture.svg)).
 
 ## Capability matrix
 
@@ -146,40 +147,39 @@ The diagrams represent a logical view, not a claim that every runner targets eve
 | API and service virtualization | OpenAPI 3.1 contract drift validator & schema-driven fuzzer, SSE real-time stream & `Last-Event-ID` replay, JSON Schema and Pact consumer/provider verification, live synthetic HS256 JWT/RBAC, mock services |
 | Security and privacy | Live JWT/RBAC 200/401/403 enforcement, CORS preflight checks, free-text PII/secret redactor (Luhn card/SSN/JWT/email/phone), repository secret scanning, passive OWASP ZAP, dependency audit/SBOM |
 | Performance and resilience | k6 mixed CRUD & healthcare load profiles (p95/p99), deterministic chaos/fault injection, browser DOM/memory-leak checks, retries, idempotency, restore/reconciliation |
-| Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL (transactional outbox & rollback) and Kafka (duplicate suppression & poison-pill DLQ routing) |
-| Healthcare payer reference suite (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
-| Healthcare interoperability extension (PR #5, validated) | FHIR resource graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
+| Data and distributed systems | SQLite constraints/transactions/ETL/durable outbox leases, real containerized PostgreSQL (transactional outbox & rollback) and Kafka (duplicate suppression & poison-pill DLQ routing) |
+| Healthcare payer & interoperability (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; FHIR resource graph & profile validation, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger |
+| SMART-inspired access & signed release (main) | Pinned RSA verification, exact patient/read/search isolation, explicit single-page response checks, Ed25519 multi-signer release artifact evidence verification; synthetic only |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
 | Quality intelligence | Unified Quality Scorecard, flake tracker & time-boxed quarantine policy, git-diff advisory change-impact mapper, AI/Agentic golden eval harness (citations, tool contracts, prompt-injection & PII safety), fail-closed `LocatorAdvisor`, OpenTelemetry OTLP/JSON trace exporter |
 | Delivery and evidence | Unified `utf` CLI (`doctor`, `scorecard`, `tags`, `flakes`, `otlp`, `impact`, `scaffold`), GitHub Actions (PR + nightly cron, hardened `persist-credentials: false`), reusable workflow, reference Jenkinsfile & HyperExecute config, local Docker/Compose runners & Allure viewer, JUnit XML, OTLP spans, Allure and raw artifacts |
 
 ## Validation evidence
 
-The most recent full regression of the healthcare feature branch at commit [`c9d4682`](https://github.com/samalpartha/unified-test-framework/commit/c9d4682d37126189fb689ea8659ab33e1a4dc9bb) passed all **11 CI jobs**, with 19 non-expired artifacts at the time of verification. The standard PR run passed all 8 executed jobs; 3 optional jobs were excluded. The main baseline and the independent CI-hardening branch were also validated using all 11 jobs (runs #64 and #67).
+Live GitHub Actions verification on `main` ([Run #89](https://github.com/samalpartha/unified-test-framework/actions/runs/53243162631) at commit [`9b78c38`](https://github.com/samalpartha/unified-test-framework/commit/9b78c388dce4c5161ae86868f6a4bf416d108411)) passed all executed CI jobs with 45 SHA-pinned Actions, and the stacked PR #5 / PR #6 / PR #7 enterprise assurance branches have now been merged onto `main`:
 
-| Verified scope | Observed result on the tested feature branch |
+| Verified scope | Observed result on `main` |
 |---|---:|
-| Owned Web/API suite | 68/68 passed |
-| Unit tests | 23/23 passed |
-| Enterprise requirement gate | 34/34 passed (19 baseline + 15 healthcare) |
-| Android emulator | 5/5 passed |
-| Cross-browser and mobile Web | 76/76 passed |
-| Opt-in public Web/API | 7 passed; 1 opt-in APK check skipped |
-| Real PostgreSQL and Kafka integration | 2/2 passed |
-| Mutation, demo/domain.mjs only | 51/51 mutants killed |
-| Targeted healthcare oracle fault experiment | 8/8 deliberately seeded faults detected locally, not a full mutation campaign |
-| Enterprise coverage, six instrumented modules | 100% lines, 98.54% branches, 100% functions/statements |
-| New healthcare module coverage | 100% lines, 98.62% branches |
-| Passive ZAP against owned synthetic app | 66 passed rules, 0 failed, 2 warnings |
-| Dependency audit | 0 findings in the verified lockfile |
-| k6 owned-loopback smoke | CI thresholds passed |
-| Installable quality-core tarball & Pact provider verification | Passed |
-| Consolidated report | Allure and supporting evidence artifacts generated |
+| Owned Web/API Playwright suite | 102/102 passed (7/7 SDD scenarios, 6/6 requirements, 0 flaky, 0 healed) |
+| Unit tests & 14 framework-core modules (`c8`) | 49/49 passed · 97.66% statements, 88.88% branches, 98.07% functions |
+| Enterprise requirement & artifact gate | 70/70 passed across 10 `quality-core` modules (19 baseline + 15 interop + 16 production assurance + 20 SMART/attestation) |
+| Real PostgreSQL and Kafka integration | 4/4 passed (rollback, transactional outbox, dedup, poison-pill DLQ) |
+| Mutation (`demo/domain.mjs` + `demo/experiment.mjs`) | 71/71 mutants killed (100.00% in 6s) |
+| Repository secret scan & dependency audit | 0 secret findings · 0 npm audit vulnerabilities · CycloneDX SBOM verified |
+| k6 owned-loopback mixed CRUD smoke | CI thresholds passed (`p95 < 500ms`, `p99 < 1000ms`) |
+| Installable `quality-core` tarball & Pact provider verification | Passed |
+| OpenTelemetry OTLP/JSON export & Unified Quality Scorecard | 103 OTLP spans exported · `Decision: PASS` |
+| Extended CI channels (dispatch / PR / nightly) | Android emulator 5/5 · Cross-browser 76/76 · Passive ZAP 66 passed / 0 failed (runs #69, #75) |
 
-Evidence: [main baseline full run #64](https://github.com/samalpartha/unified-test-framework/actions/runs/52217096081), [CI modernization run #67](https://github.com/samalpartha/unified-test-framework/actions/runs/52217639828), [healthcare standard PR run #68](https://github.com/samalpartha/unified-test-framework/actions/runs/52224107349), [healthcare all-options run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002), and [validation history](docs/VALIDATION.md). CI artifacts have finite retention. The counts overlap across suites and are not an aggregate unique-test total.
+Evidence: [Run #89](https://github.com/samalpartha/unified-test-framework/actions/runs/53243162631), [PR #6 full run #75](https://github.com/samalpartha/unified-test-framework/actions/runs/52230809378), [PR #5 full run #69](https://github.com/samalpartha/unified-test-framework/actions/runs/52224298002), and [validation history](docs/VALIDATION.md). CI artifacts have finite retention. The counts overlap across suites and are not an aggregate unique-test total.
 
-These are scoped results, not whole-repository coverage, a penetration-test certificate or production readiness certification. The two ZAP warnings concern non-storable content and modern web application detection. No native iOS execution, human UAT sign-off, production-scale performance, full FHIR/X12/HL7 conformance, live LLM evaluation or independent downstream adoption has been demonstrated.
+These are scoped results, not whole-repository coverage, a penetration-test certificate or production readiness certification. No native iOS execution, human UAT sign-off, production-scale performance, licensed full FHIR/X12/HL7 conformance, live LLM evaluation or independent downstream adoption has been demonstrated.
 
+### Merged Enterprise Assurance Foundations (PRs #5, #6, #7)
+
+- **Healthcare Interoperability (`npm run test:healthcare:interop`):** 15 mandatory scenarios covering FHIR resource graphs, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, and COB ledger conservation. See [docs/HEALTHCARE_INTEROPERABILITY.md](docs/HEALTHCARE_INTEROPERABILITY.md).
+- **Durable Production Assurance (`npm run test:roadmap`):** 16 mandatory scenarios adding SQLite leases/retry/dead-letter and process contention checks, fail-closed profile-validator adapter, identity-context scope oracle, and revision/run-bound enterprise evidence integrity checking. See [docs/PRODUCTION_ASSURANCE.md](docs/PRODUCTION_ASSURANCE.md).
+- **SMART-Inspired Access & Signed Release Evidence (`npm run test:smart`, `npm run test:attestation`):** 20 mandatory scenarios adding pinned RSA token verification, key rotation, strict patient/read/search isolation, and multi-signer Ed25519 release artifact verification. See [docs/SMART_AND_SIGNED_RELEASE.md](docs/SMART_AND_SIGNED_RELEASE.md).
 ## Roadmap
 
 The roadmap is prioritized by risk, dependency and evidence readiness rather than calendar commitments. Planned entries are proposed engineering targets, not completed features. Each phase ends with objective acceptance criteria; a failed or missing mandatory gate blocks promotion.
@@ -188,10 +188,10 @@ The roadmap is prioritized by risk, dependency and evidence readiness rather tha
 |---|---|---|
 | 1. Foundation (complete) | Specification-driven Web/API/mobile execution, deterministic data and test-design utilities, standard reporting, PR CI, coverage and mutation | Reproducible full suites, requirement and technique gates, zero false-pass on missing observations |
 | 2. Enterprise core (complete) | Pact, PostgreSQL/Kafka/SQLite, synthetic payer rules, retry/replay/idempotency, test selection, tracing, SBOM and installable quality-core | 19-case baseline gate and reproducible container integration |
-| 3. Reliability and interoperability (validated PRs #4/#5) | Immutable action pins, Node.js 24 action runtimes, wider healthcare fixture coverage, transactional outbox and cross-format reconciliation | 11/11 jobs per feature branch, 34 enterprise cases for PR #5, artifact-backed coverage and negative scenarios; review and merge pending at snapshot |
-| 4. Healthcare standards and payer adapters (next) | Authorized FHIR profile/terminology validation, SMART/OAuth scope tests, full X12 and HL7 adapters, NCPDP and partner-specific contracts | Approved implementation guides and sandbox; positive and negative conformance corpus; correlation, acknowledgments, authorization, reconciliation and error recovery observed |
-| 5. Production-grade enterprise assurance (next) | Workload and disaster recovery baselines, identity and secret management, durable distributed replay, data migration, observability, accessibility and native iOS | Approved SLOs measured under load; restore/replay drills; environment-specific security and data handling review; device and human acceptance evidence |
-| 6. Quality intelligence (planned) | Expand change-impact analytics, flaky test isolation, evidence-aware AI-assisted diagnosis and optional live model evaluation | Independently reviewed blind fault corpus, measured recall and precision, no false-pass conversion, privacy and human override controls |
+| 3. Reliability and interoperability (complete on main) | Immutable 45 SHA pins, disabled persisted credentials, healthcare interoperability, durable outbox and cross-format reconciliation | Merged on `main`; 70-case enterprise catalog, artifact-backed coverage and negative scenarios |
+| 4. Healthcare standards and payer adapters (reference implemented on main, sandbox next) | Authorized FHIR profile/terminology validation, SMART/OAuth scope tests, full X12 and HL7 adapters, NCPDP and partner-specific contracts | Reference suites merged on `main`; partner sandbox and licensed implementation guides next |
+| 5. Production-grade enterprise assurance (reference implemented on main, deployment validation next) | Workload and disaster recovery baselines, signed release evidence, identity and secret management, durable distributed replay, observability, accessibility and native iOS | Reference suites merged on `main`; production SLOs, live recovery drills and human acceptance next |
+| 6. Quality intelligence (reference implemented on main) | Unified Quality Scorecard, flake/quarantine policy, git-diff impact mapper, fail-closed `LocatorAdvisor`, AI/Agentic golden eval harness, OTLP exporter | Merged on `main`; empirical production defect corpus and optional live LLM eval next |
 | 7. Distribution and adoption (planned) | Versioned packages, public release notes, example adapters, onboarding, contributor and integration guides | Reproducible package build, version compatibility and upgrade evidence; external pilot feedback and verified adoption where available |
 
 ### Healthcare delivery priorities
@@ -323,11 +323,11 @@ src/quality/                  flake tracker and fail-closed time-boxed quarantin
 src/design/                   BVA, equivalence partitions, pairwise, OA L9, state model
 src/sdd/                      strict schema and YAML loader
 src/fixtures/                 isolated sessions, hybridGate, and public API/Web fixtures
-specs/                        YAML SDD scenarios, coverage plan, role manifests, quarantine policy, enterprise catalog
-tests/local-web/              Playwright UI, hybrid, CWV, network, chaos, a11y, visual diff, LocatorAdvisor
-tests/local-api/              OpenAPI 3.1, hygiene, RBAC/presets, contracts, healthcare, design cases
-tests/unit/                   domain, design, SDD, testing-core, quality-intelligence, hygiene, world-class-core
-tests/enterprise/             core utilities, Pact, SQLite/ETL, payer, trace tests
+specs/                        YAML SDD scenarios, coverage plan, role manifests, AI evals, quarantine, 70-case enterprise catalog
+tests/local-web/              Playwright UI, hybrid, CWV, network, chaos, WCAG 2.2, memory, visual diff, LocatorAdvisor
+tests/local-api/              OpenAPI 3.1, fuzz, SSE real-time, hygiene, JWT/RBAC, contracts, healthcare, design cases
+tests/unit/                   domain, design, SDD, testing-core, quality-intelligence, hygiene, waves A–C
+tests/enterprise/             70-case catalog: core, Pact, SQLite/ETL, payer, healthcare interop, durable outbox, SMART, Ed25519 attestation
 tests/infrastructure/         real PostgreSQL and Kafka checks
 tests/web/ & tests/api/       opt-in public TodoMVC & public API checks
 tests/mobile/                 Android F-Droid Basic & iOS user-app template
@@ -387,8 +387,10 @@ Keep full-suite execution as the release gate. Use the synthetic benchmark to ev
 - [Enterprise architecture and boundaries](docs/enterprise-architecture.md)
 - [Coverage and quality gates](docs/COVERAGE.md)
 - [Synthetic healthcare mock](docs/HEALTHCARE_MOCK.md)
-- [Healthcare interoperability and enterprise assurance (verified PR #5 revision)](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md)
+- [Healthcare interoperability and enterprise assurance](docs/HEALTHCARE_INTEROPERABILITY.md)
 - [Human UAT checklist](docs/UAT.md)
+- [Production-oriented assurance reference](docs/PRODUCTION_ASSURANCE.md)
+- [SMART-inspired authorization and signed release evidence](docs/SMART_AND_SIGNED_RELEASE.md)
 - [Validation history](docs/VALIDATION.md)
 - [Architecture decision record](docs/adr/0001-enterprise-core.md)
 - [Quality-core package](packages/quality-core/README.md)

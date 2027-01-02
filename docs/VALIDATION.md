@@ -92,19 +92,20 @@ This section records three separate revisions. Do not attribute feature-branch r
 
 Eight deliberately seeded healthcare oracle faults (duplicate identity, cross-patient reference, EDI control mismatch, EDI correlation, rejected ACK, unbalanced row, cross-member access and disconnected ledger identity) triggered assertion failures in isolated local copies. This targeted experiment is not a full mutation campaign or independently replicated result. The advisory selection benchmark detected 11/11 seeded failing-test occurrences across five constructed cases, selecting 131 of 170 executions (22.94% fewer selections; no measured elapsed-time or actual production defect-recall claim).
 
-See the [exact healthcare fixture profiles and backlog](https://github.com/samalpartha/unified-test-framework/blob/c9d4682d37126189fb689ea8659ab33e1a4dc9bb/docs/HEALTHCARE_INTEROPERABILITY.md). No real PHI, insurer policies, production endpoints, licensed full guides, native iOS execution, independent adoption or human UAT were validated. Results remain scoped to synthetic reference tests and specific CI revisions.
+See [docs/HEALTHCARE_INTEROPERABILITY.md](HEALTHCARE_INTEROPERABILITY.md), [docs/PRODUCTION_ASSURANCE.md](PRODUCTION_ASSURANCE.md), and [docs/SMART_AND_SIGNED_RELEASE.md](SMART_AND_SIGNED_RELEASE.md) for exact fixture profiles, evidence boundaries, and remaining production integration requirements. No real PHI, insurer policies, production endpoints, licensed full guides, native iOS execution, independent adoption or human UAT were validated. Results remain scoped to synthetic reference tests and specific CI revisions.
 
-## Unified Quality Engineering Expansion (Testing Core, Intelligence, OpenAPI, Chaos, Scorecard & CLI)
+## Unified Quality Engineering Expansion & Stacked Enterprise Merge (Main Branch)
 
-Local validation executed with Node 24.24.0, Playwright 1.66.1, zero new npm dependencies (0 audit vulnerabilities), and fail-closed gates enabled:
+Live GitHub Actions verification ([Run #89](https://github.com/samalpartha/unified-test-framework/actions/runs/53243162631) on commit [`9b78c38`](https://github.com/samalpartha/unified-test-framework/commit/9b78c388dce4c5161ae86868f6a4bf416d108411)) followed by merging the stacked PR #5 / PR #6 / PR #7 enterprise assurance branches into `main`:
 
 | Check | Observed outcome |
 |---|---|
 | `npm run typecheck` | Passed (0 TypeScript errors) |
-| `npm run lint` | Passed (JSON, SDD, 3 role manifests, OpenAPI 3.1 contract, quarantine policy, and secret scan) |
-| `npm run test:secrets` | Passed (0 secret findings across tracked repository files) |
-| `npm run test:unit` | 42/42 passed (includes hybrid gate, CWV, network, hygiene, LocatorAdvisor, RBAC, presets, OpenAPI, flake/quarantine, PNG diff, scorecard) |
-| `npm test` (owned Web + API) | 89/89 passed (0 flaky, 0 skipped, 0 healed) |
-| `npm run coverage:automation -- web api` | `gate: true`, `cleanRun: true`, 100% scenario & requirement coverage, all technique minimums met |
-| `npm run test:enterprise` | 19/19 passed on Windows & Linux after fixing SQLite `t.after` close-before-unlink order in `ENT-013` |
-| `npm run quality:scorecard` | `Decision: PASS` across all required gates with p95 duration telemetry |
+| `npm run lint` | Passed (JSON, 8 SDD scenarios, 3 RBAC roles, 5 OpenAPI paths, 4 AI eval cases, 0 expired quarantines, 0 secret findings) |
+| `npm run test:unit` & `test:framework:coverage` | 49/49 passed; 14 core framework modules at 97.66% statements / 88.88% branches / 98.07% functions |
+| `npm test` (owned Web + API) | 102/102 passed (0 flaky, 0 skipped, 0 healed; 7/7 Web+API SDD scenarios, 6/6 requirements) |
+| `npm run test:mutation` | 71/71 mutants killed (100.00% across `demo/domain.mjs` and `demo/experiment.mjs`) |
+| `npm run test:enterprise:coverage` | 70/70 mandatory enterprise cases passed across 10 `quality-core` modules + independent artifact evidence gate |
+| `npm run test:infrastructure` | 4/4 real containerized PostgreSQL (rollback + transactional outbox) & Kafka (dedup + poison-pill DLQ) checks |
+| `npm run quality:otlp` | 103 OpenTelemetry OTLP/JSON spans exported with PII redaction |
+| `npm run quality:scorecard -- --strict` | `Decision: PASS` |

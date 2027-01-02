@@ -210,5 +210,577 @@
       "packages/quality-core/trace.mjs",
       "tests/enterprise/trace.test.mjs"
     ]
+  },
+  {
+    "id": "ENT-020",
+    "title": "FHIR synthetic collection resolves patient coverage claim and EOB",
+    "requirement": "REQ-HC-FHIR",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-021",
+    "title": "FHIR rejects malformed resources duplicate identities and invalid states",
+    "requirement": "REQ-HC-FHIR",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-022",
+    "title": "FHIR rejects dangling cross patient and mismatched insurance references",
+    "requirement": "REQ-HC-FHIR",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-023",
+    "title": "X12 synthetic transaction fragments cover payer transaction families",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-024",
+    "title": "X12 rejects malformed envelopes counts control numbers and nesting",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-025",
+    "title": "X12 eligibility and claim status pair correlation rejects unmatched traces",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-026",
+    "title": "X12 claims and remittance correlation catches missing surplus and duplicate claims",
+    "requirement": "REQ-HC-X12",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-027",
+    "title": "HL7 ADT and ACK distinguish accept error and reject outcomes",
+    "requirement": "REQ-HC-HL7",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-028",
+    "title": "HL7 rejects invalid headers segments and acknowledgment correlation",
+    "requirement": "REQ-HC-HL7",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-029",
+    "title": "payer ledger detects offsetting financial discrepancies missing and unexpected rows",
+    "requirement": "REQ-HC-LEDGER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-030",
+    "title": "payer ledger rejects duplicate malformed and noninteger amounts",
+    "requirement": "REQ-HC-LEDGER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-031",
+    "title": "payer ledger reconciles bounded synthetic batches without order dependence",
+    "requirement": "REQ-HC-LEDGER",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-032",
+    "title": "healthcare authorization matrix denies cross member and unassigned access with minimal audit",
+    "requirement": "REQ-HC-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-033",
+    "title": "cross format FHIR X12 and ledger reconciliation rejects disconnected evidence",
+    "requirement": "REQ-HC-CROSSWALK",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-034",
+    "title": "healthcare exchange HTTP and SQLite exercise durable replay rollback and outbox recovery",
+    "requirement": "REQ-HC-EXCHANGE-RESILIENCE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/healthcare.mjs",
+      "tests/enterprise/healthcare.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-035",
+    "title": "durable outbox persists isolated idempotency keys and conflicts",
+    "requirement": "REQ-ROADMAP-OUTBOX",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/outbox.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-036",
+    "title": "durable outbox leases exclude concurrent connections and reject stale acknowledgments",
+    "requirement": "REQ-ROADMAP-OUTBOX",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/outbox.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-037",
+    "title": "durable outbox backs off retries and dead letters exhausted attempts",
+    "requirement": "REQ-ROADMAP-OUTBOX",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/outbox.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-038",
+    "title": "durable outbox recovers expired leases across restart and caps crash attempts",
+    "requirement": "REQ-ROADMAP-OUTBOX",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/outbox.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-039",
+    "title": "durable outbox rejects invalid inputs and preserves due ordering",
+    "requirement": "REQ-ROADMAP-OUTBOX",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/outbox.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-040",
+    "title": "FHIR validate outcome separates invalid resources from unavailable validation",
+    "requirement": "REQ-ROADMAP-PROFILE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-041",
+    "title": "profile assurance requires positive negative and exact profile binding",
+    "requirement": "REQ-ROADMAP-PROFILE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-042",
+    "title": "profile assurance rejects incomplete duplicate and malformed fixture catalogs",
+    "requirement": "REQ-ROADMAP-PROFILE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-043",
+    "title": "profile assurance blocks exceptions and timeout without leaking raw diagnostics",
+    "requirement": "REQ-ROADMAP-PROFILE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-044",
+    "title": "release gate verifies exact fresh revision environment and artifact digests",
+    "requirement": "REQ-ROADMAP-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-045",
+    "title": "release gate fails closed for missing duplicate unknown and sparse policy evidence",
+    "requirement": "REQ-ROADMAP-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-046",
+    "title": "healthcare scope oracle rejects invalid identity expiration tenant scope and ownership",
+    "requirement": "REQ-ROADMAP-SCOPE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-047",
+    "title": "healthcare scope oracle checks assigned provider and reviewer actions independently",
+    "requirement": "REQ-ROADMAP-SCOPE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-048",
+    "title": "real SQLite processes contend for one lease and recover abandoned work",
+    "requirement": "REQ-ROADMAP-OUTBOX",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/outbox.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-049",
+    "title": "real loopback FHIR validate transport returns invalid outcomes and blocks outages",
+    "requirement": "REQ-ROADMAP-PROFILE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-050",
+    "title": "enterprise evidence gate independently reconstructs the catalog and run binding",
+    "requirement": "REQ-ROADMAP-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/assurance.mjs",
+      "tests/enterprise/roadmap.test.mjs",
+      "scripts/enterprise-reporter.mjs",
+      "scripts/enterprise.mjs",
+      "packages/quality-core/quality.mjs"
+    ]
+  },
+  {
+    "id": "ENT-051",
+    "title": "synthetic SMART policy rejects untrusted identifiers weak and private keys and malformed rotation",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-052",
+    "title": "signed synthetic SMART access token grants exact patient resource read and search scopes",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-053",
+    "title": "synthetic SMART rejects malformed and noncanonical token encodings without echoing input",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-054",
+    "title": "synthetic SMART rejects algorithm substitution unknown key and altered signatures",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-055",
+    "title": "synthetic SMART enforces signed issuer audience client and synthetic identity binding",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-056",
+    "title": "synthetic SMART blocks expired not-yet-active excessive and revoked token lifetimes",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-057",
+    "title": "synthetic SMART enforces key rotation overlap retirement and policy snapshot",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-058",
+    "title": "synthetic SMART rejects unsupported wildcard scopes and cross tenant or patient requests",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-059",
+    "title": "patient search oracle accepts complete isolated searchsets including zero matches",
+    "requirement": "REQ-SMART-SEARCH",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-060",
+    "title": "patient search oracle blocks malformed incomplete and paginated evidence",
+    "requirement": "REQ-SMART-SEARCH",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-061",
+    "title": "patient search oracle rejects duplicate identities malformed entries and cross patient resources",
+    "requirement": "REQ-SMART-SEARCH",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-062",
+    "title": "owned loopback FHIR route separates authentication failure authorization denial and safe response",
+    "requirement": "REQ-SMART-ACCESS",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/smart.mjs",
+      "tests/enterprise/smart.test.mjs"
+    ]
+  },
+  {
+    "id": "ENT-063",
+    "title": "release attestation verifies independent signatures and exact artifact digests",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-064",
+    "title": "release attestation rejects malformed policy and duplicate or invalid public signer keys",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-065",
+    "title": "release attestation rejects invalid and ambiguous manifest structures",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-066",
+    "title": "release attestation blocks replays against wrong revision environment run and freshness",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-067",
+    "title": "release attestation blocks missing duplicate unexpected malformed and forged signatures",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-068",
+    "title": "release attestation enforces signer activation and retirement at sign-off and review",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-069",
+    "title": "release attestation requires complete artifact set and blocks modified bytes even with valid signatures",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
+  },
+  {
+    "id": "ENT-070",
+    "title": "release attestation fails closed even when signers approve failing flaky missing or unknown evidence",
+    "requirement": "REQ-SIGNED-RELEASE",
+    "risk": 5,
+    "mandatory": true,
+    "paths": [
+      "packages/quality-core/attestation.mjs",
+      "tests/enterprise/attestation.test.mjs",
+      "packages/quality-core/assurance.mjs"
+    ]
   }
 ]

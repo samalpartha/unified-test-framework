@@ -1,8 +1,10 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {qualityReport} from '../packages/quality-core/index.mjs';
 import {writeResult} from './allure-result.mjs';
 export default async function* reporter(source){
   const catalog=JSON.parse(readFileSync('specs/enterprise/catalog.json','utf8'));
+  const context=JSON.parse(process.env.UQ_EVIDENCE_CONTEXT??'null');
   const byName=new Map(catalog.map(t=>[t.title,t]));
   const observed=[];let summaryCount=0,runnerPassed=true,unexpected=[];
   for await(const event of source){
@@ -21,7 +23,13 @@ export default async function* reporter(source){
   report.ok=report.ok&&report.runnerPassed;
   report.unexpected=unexpected;
   mkdirSync('artifacts/enterprise',{recursive:true});
-  writeFileSync('artifacts/enterprise/requirement-report.json',JSON.stringify(report,null,2));
+  report.context=context;
+  report.observedAt=Date.now();
+  const reportText=JSON.stringify(report,null,2);
+  writeFileSync('artifacts/enterprise/requirement-report.json',reportText);
+  if(context)writeFileSync('artifacts/enterprise/evidence-manifest.json',JSON.stringify({id:'enterprise',revision:context.revision,
+    environment:context.environment,runId:context.runId,observedAt:report.observedAt,status:report.ok?'passed':'failed',
+    flaky:false,sha256:createHash('sha256').update(reportText).digest('hex')},null,2));
   writeResult('allure-results/enterprise',{name:'Enterprise specification evidence gate',status:report.ok?'passed':'failed',started:Date.now(),attachment:report,tag:'enterprise'});
   yield JSON.stringify({gate:report.ok,passed:report.passed,total:report.total})+'\n';
 }
