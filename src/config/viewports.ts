@@ -14,3 +14,9 @@ export const RESPONSIVE_VIEWPORTS: readonly ViewportSpec[] = [
   { name: 'desktop', width: 1280, height: 800, deviceClass: 'desktop' },
   { name: 'desktop-wide', width: 1920, height: 1080, deviceClass: 'desktop' },
 ] as const;
+
+export function getViewportByName(name: string): ViewportSpec {
+  const found = RESPONSIVE_VIEWPORTS.find((v) => v.name === name);
+  if (!found) throw new Error(`Unknown viewport preset "${name}"`);
+  return found;
+}

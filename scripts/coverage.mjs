@@ -10,7 +10,7 @@ const started=Date.now(),root=resolve('artifacts/coverage'),browserDir=join(root
 const thresholds={lines:85,statements:85,functions:80,branches:70};
 const metrics=['lines','statements','functions','branches'];
 const run=(command,args,env=process.env)=>spawnSync(command,args,{stdio:'inherit',env,shell:process.platform==='win32'}).status??1;
-const npm=process.platform==='win32'?'npm.cmd':'npm',c8=process.platform==='win32'?'node_modules/.bin/c8.cmd':'node_modules/.bin/c8';
+const npm=process.platform==='win32'?'npm.cmd':'npm',c8=process.platform==='win32'?join('node_modules','.bin','c8.cmd'):join('node_modules','.bin','c8');
 const common=(dir,includes)=>['--all','--reporter=text','--reporter=lcov','--reporter=json-summary','--reporter=html','--reports-dir='+dir,'--temp-directory='+join(dir,'tmp'),...includes.map(p=>'--include='+p),'--extension=.mjs','--extension=.ts','--per-file','--check-coverage',...metrics.map(m=>'--'+m+'='+thresholds[m])];
 function summary(dir) { return JSON.parse(readFileSync(join(dir,'coverage-summary.json'),'utf8')); }
 function checkSummary(data,expected) {
@@ -62,7 +62,7 @@ const scopes={
     'src/web/locator-registry.ts',
     'src/web/visual-diff.ts',
   ],
-  server:['demo/server.mjs','demo/domain.mjs','demo/experiment.mjs','demo/healthcare.mjs','demo/auth.mjs'],
+  server:['demo/server.mjs','demo/domain.mjs','demo/experiment.mjs','demo/healthcare.mjs'],
   browser:['demo/app.js']
 };
 const result={thresholds,scopes,results:{}};

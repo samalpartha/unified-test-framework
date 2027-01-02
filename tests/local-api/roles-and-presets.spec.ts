@@ -102,7 +102,10 @@ test(
       expect(auditPiiLeakage(await resp.text()).clean).toBe(true);
     }
 
-    // /api/todos enforces readonly scope denial (403 on write, 200 on read)
+    // /api/todos enforces 401 on malformed/expired Authorization and 403 on readonly write
+    expect((await request.get('/api/todos', { headers: { ...headers, Authorization: 'Basic bad' } })).status()).toBe(401);
+    expect((await request.get('/api/todos', { headers: { ...headers, Authorization: `Bearer ${expiredToken}` } })).status()).toBe(401);
+
     const roRead = await request.get('/api/todos', { headers: { ...headers, Authorization: `Bearer ${readonlyToken}` } });
     expect(roRead.status()).toBe(200);
     const roWrite = await request.post('/api/todos', {

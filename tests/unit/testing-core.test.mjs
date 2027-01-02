@@ -4,7 +4,7 @@ import { evaluatePreconditionResult } from '../../src/api/hybrid-gate.ts';
 import { evaluateCwvBudgets } from '../../src/web/cwv.ts';
 import { evaluateNetworkAudit } from '../../src/web/network-auditor.ts';
 import { DEFAULT_FORBIDDEN_HEADERS, evaluateHeaderHygiene } from '../../src/api/http-hygiene.ts';
-import { RESPONSIVE_VIEWPORTS } from '../../src/config/viewports.ts';
+import { getViewportByName, RESPONSIVE_VIEWPORTS } from '../../src/config/viewports.ts';
 
 test('hybrid gate evaluator passes valid status, latency, headers and body', () => {
   const result = evaluatePreconditionResult(
@@ -145,4 +145,6 @@ test('responsive viewport matrix defines 6 distinct mobile, tablet and desktop b
   for (const vp of RESPONSIVE_VIEWPORTS) {
     assert.ok(vp.width >= 320 && vp.height >= 320);
   }
+  assert.equal(getViewportByName('desktop').width, 1280);
+  assert.throws(() => getViewportByName('unknown-vp'));
 });

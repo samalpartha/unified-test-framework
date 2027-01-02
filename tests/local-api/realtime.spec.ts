@@ -62,5 +62,6 @@ test(
     expect(replayed.events.map((e) => e.id)).toEqual(['0', '2', '3']);
     expect(replayed.events.map((e) => e.event)).toEqual(['connected', 'task.created', 'task.updated']);
     expect(verifyEventSequence(replayed.events)).toEqual({ ordered: true, duplicates: [] });
+    expect((await request.post('/api/events', { headers, data: {} })).status()).toBe(405);
   },
 );
