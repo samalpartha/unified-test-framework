@@ -7,6 +7,7 @@ mobilewright-report/
 allure-results/
 allure-report/
 artifacts/
+coverage/
 reports/
 .stryker-tmp/
 .stryker-tmp-*/
