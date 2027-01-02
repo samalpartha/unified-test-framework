@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { normalizeTitle, transition } from './domain.mjs';
 import { assignVariant } from './experiment.mjs';
 import { createHealthcareMock } from './healthcare.mjs';
+import { verifySyntheticToken } from './auth.mjs';
 const port = Number(process.env.DEMO_PORT || 4173);
 const sessions = new Map();
 const mock=createHealthcareMock();
@@ -38,8 +39,32 @@ const server = http.createServer(async (req,res) => {
       const [file,type] = files[path]; res.writeHead(200,{...security,'Content-Type':type+'; charset=utf-8'});
       return res.end(await readFile(new URL(file,import.meta.url)));
     }
-    if (path === '/api/admin') return json(res, 401, {error:'Authentication required'});
+    if (path === '/api/admin') {
+      const authHeader = req.headers.authorization;
+      if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+        return json(res, 401, { error: 'Authentication required' });
+      }
+      const verified = verifySyntheticToken(authHeader.slice(7).trim());
+      if (!verified.ok) return json(res, 401, { error: 'Invalid or expired token' });
+      if (verified.claims.role !== 'admin' || !verified.claims.scopes.includes('admin:read')) {
+        return json(res, 403, { error: 'Insufficient role or scope' });
+      }
+      return json(res, 200, { status: 'ok', role: verified.claims.role, activeSessions: sessions.size });
+    }
+    if (req.method === 'OPTIONS') return json(res, 405, { error: 'Method not allowed' });
     if (path !== '/api/experiment' && !path.startsWith('/api/todos') && !path.startsWith('/api/mock/v1/')) return json(res,404,{error:'Not found'});
+    const authHeader = req.headers.authorization;
+    if (typeof authHeader === 'string' && authHeader.length > 0) {
+      if (!authHeader.startsWith('Bearer ')) return json(res, 401, { error: 'Invalid or expired token' });
+      const verified = verifySyntheticToken(authHeader.slice(7).trim());
+      if (!verified.ok) return json(res, 401, { error: 'Invalid or expired token' });
+      if (path.startsWith('/api/todos')) {
+        const requiredScope = req.method === 'GET' ? 'tasks:read' : req.method === 'DELETE' ? 'tasks:delete' : 'tasks:write';
+        if (!verified.claims.scopes.includes(requiredScope)) {
+          return json(res, 403, { error: 'Insufficient role or scope' });
+        }
+      }
+    }
     const sid = req.headers['x-test-session'];
     if (typeof sid !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(sid)) return json(res,400,{error:'Session required'});
     if(path.startsWith('/api/mock/v1/')){

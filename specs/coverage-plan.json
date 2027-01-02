@@ -22,7 +22,9 @@
     "@network": 2,
     "@cross_device": 6,
     "@intelligence": 2,
-    "@chaos": 2
+    "@chaos": 2,
+    "@a11y_extended": 3,
+    "@memory": 1
   },
   "api": {
     "@smoke": 2,
@@ -46,7 +48,8 @@
     "@healthcare": 9,
     "@test-data": 3,
     "@hygiene": 1,
-    "@openapi": 2
+    "@openapi": 2,
+    "@fuzz": 2
   },
   "mobile-android": {
     "@smoke": 2,

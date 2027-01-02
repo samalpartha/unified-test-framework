@@ -44,19 +44,22 @@ const scopes={
   unit:[
     'demo/domain.mjs',
     'demo/experiment.mjs',
+    'demo/auth.mjs',
     'src/design/techniques.ts',
     'src/sdd/spec.ts',
     'scripts/allure-result.mjs',
     'src/api/openapi-validator.ts',
+    'src/api/schema-fuzzer.ts',
     'src/config/cloud-grid.ts',
     'src/config/viewports.ts',
     'src/data/presets.ts',
     'src/data/roles.ts',
     'src/quality/flake-tracker.ts',
+    'src/security/redactor.ts',
     'src/web/locator-registry.ts',
     'src/web/visual-diff.ts',
   ],
-  server:['demo/server.mjs','demo/domain.mjs','demo/experiment.mjs','demo/healthcare.mjs'],
+  server:['demo/server.mjs','demo/domain.mjs','demo/experiment.mjs','demo/healthcare.mjs','demo/auth.mjs'],
   browser:['demo/app.js']
 };
 const result={thresholds,scopes,results:{}};

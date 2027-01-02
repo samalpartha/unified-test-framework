@@ -48,8 +48,24 @@
       "get": {
         "operationId": "getAdmin",
         "responses": {
+          "200": {
+            "description": "Authorized admin status",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminStatus" }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient role or scope",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
@@ -212,6 +228,16 @@
         "additionalProperties": false,
         "properties": {
           "status": { "const": "deleted" }
+        }
+      },
+      "AdminStatus": {
+        "type": "object",
+        "required": ["status", "role", "activeSessions"],
+        "additionalProperties": false,
+        "properties": {
+          "status": { "const": "ok" },
+          "role": { "const": "admin" },
+          "activeSessions": { "type": "integer", "minimum": 0 }
         }
       },
       "ErrorResponse": {

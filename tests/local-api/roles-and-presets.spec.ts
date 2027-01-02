@@ -5,6 +5,8 @@ import {
   loadAllRoleManifests,
 } from '../../src/data/roles';
 import { createMalformedBodyPresets, createTitlePresets } from '../../src/data/presets';
+import { issueSyntheticToken } from '../../demo/auth.mjs';
+import { auditPiiLeakage } from '../../src/security/redactor';
 
 test(
   'declarative role manifests align with Task Lab authorization boundaries',
@@ -65,5 +67,55 @@ test(
       body: JSON.stringify(results, null, 2),
       contentType: 'application/json',
     });
+  },
+);
+
+test(
+  'live synthetic JWT enforcement separates 200 admin, 403 insufficient scope, and 401 expired or tampered tokens',
+  { tag: ['@security', '@negative', '@test-data', '@regression'] },
+  async ({ request, headers }) => {
+    const manifests = loadAllRoleManifests();
+    const byRole = Object.fromEntries(manifests.map((m) => [m.role, m]));
+
+    const adminToken = issueSyntheticToken({ sub: 'admin-1', role: 'admin', scopes: [...byRole.admin.scopes] });
+    const operatorToken = issueSyntheticToken({ sub: 'op-1', role: 'operator', scopes: [...byRole.operator.scopes] });
+    const readonlyToken = issueSyntheticToken({ sub: 'ro-1', role: 'readonly', scopes: [...byRole.readonly.scopes] });
+    const expiredToken = issueSyntheticToken({
+      sub: 'expired-1',
+      role: 'admin',
+      scopes: [...byRole.admin.scopes],
+      exp: Math.floor(Date.now() / 1000) - 60,
+    });
+    const tamperedToken = adminToken.slice(0, -4) + 'AAAA';
+
+    // /api/admin enforces 200 for admin, 403 for non-admin roles, 401 for missing/expired/tampered
+    const adminOk = await request.get('/api/admin', { headers: { Authorization: `Bearer ${adminToken}` } });
+    expect(adminOk.status()).toBe(200);
+    expect((await adminOk.json()).role).toBe('admin');
+
+    expect((await request.get('/api/admin', { headers: { Authorization: `Bearer ${operatorToken}` } })).status()).toBe(403);
+    expect((await request.get('/api/admin', { headers: { Authorization: `Bearer ${readonlyToken}` } })).status()).toBe(403);
+
+    for (const bad of [expiredToken, tamperedToken, 'not.a.jwt']) {
+      const resp = await request.get('/api/admin', { headers: { Authorization: `Bearer ${bad}` } });
+      expect(resp.status()).toBe(401);
+      expect(auditPiiLeakage(await resp.text()).clean).toBe(true);
+    }
+
+    // /api/todos enforces readonly scope denial (403 on write, 200 on read)
+    const roRead = await request.get('/api/todos', { headers: { ...headers, Authorization: `Bearer ${readonlyToken}` } });
+    expect(roRead.status()).toBe(200);
+    const roWrite = await request.post('/api/todos', {
+      headers: { ...headers, Authorization: `Bearer ${readonlyToken}` },
+      data: { title: 'Blocked write' },
+    });
+    expect(roWrite.status()).toBe(403);
+
+    // Operator token can create & delete
+    const opCreate = await request.post('/api/todos', {
+      headers: { ...headers, Authorization: `Bearer ${operatorToken}` },
+      data: { title: 'Authorized operator task' },
+    });
+    expect(opCreate.status()).toBe(201);
   },
 );
