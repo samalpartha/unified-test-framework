@@ -24,7 +24,8 @@
     "@intelligence": 2,
     "@chaos": 2,
     "@a11y_extended": 3,
-    "@memory": 1
+    "@memory": 1,
+    "@orthogonal": 18
   },
   "api": {
     "@smoke": 2,
@@ -42,7 +43,7 @@
     "@exploratory": 1,
     "@adhoc": 1,
     "@negative": 1,
-    "@ab": 1,
+    "@ab": 3,
     "@uat": 1,
     "@integration": 1,
     "@healthcare": 9,

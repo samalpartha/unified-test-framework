@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { normalizeTitle, transition } from './domain.mjs';
 import { assignVariant } from './experiment.mjs';
+import { DEFAULT_FLAG_SPEC, evaluateFeatureFlag } from './flags.mjs';
 import { createHealthcareMock } from './healthcare.mjs';
 import { verifySyntheticToken } from './auth.mjs';
 const port = Number(process.env.DEMO_PORT || 4173);
@@ -68,7 +69,7 @@ const server = http.createServer(async (req,res) => {
       return json(res, 200, { status: 'ok', role: verified.claims.role, activeSessions: sessions.size });
     }
     if (req.method === 'OPTIONS') return json(res, 405, { error: 'Method not allowed' });
-    if (path !== '/api/experiment' && path !== '/api/events' && !path.startsWith('/api/todos') && !path.startsWith('/api/mock/v1/')) return json(res,404,{error:'Not found'});
+    if (path !== '/api/experiment' && path !== '/api/flags' && path !== '/api/events' && !path.startsWith('/api/todos') && !path.startsWith('/api/mock/v1/')) return json(res,404,{error:'Not found'});
     const authHeader = req.headers.authorization;
     if (typeof authHeader === 'string' && authHeader.length > 0) {
       if (!authHeader.startsWith('Bearer ')) return json(res, 401, { error: 'Invalid or expired token' });
@@ -89,6 +90,12 @@ const server = http.createServer(async (req,res) => {
       return json(res,result.status,result.body);
     }
     if (path === '/api/experiment') return req.method === 'GET' ? json(res,200,assignVariant(sid)) : json(res,405,{error:'Method not allowed'});
+    if (path === '/api/flags') {
+      if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
+      const killSwitch = url.searchParams.get('killSwitch') === '1';
+      const spec = killSwitch ? { ...DEFAULT_FLAG_SPEC, killSwitch: true } : DEFAULT_FLAG_SPEC;
+      return json(res, 200, evaluateFeatureFlag(spec, sid));
+    }
     if (path === '/api/events') {
       if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
       res.writeHead(200, { ...security, 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });

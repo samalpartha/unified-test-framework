@@ -137,9 +137,9 @@ The diagrams represent a logical view, not a claim that every runner targets eve
 
 | Quality area | Implemented scope |
 |---|---|
-| Functional and acceptance | Unit, integration, smoke, BVT, regression, automated UAT scenarios, deterministic A/B allocation, cross-channel assertions |
+| Functional and acceptance | Unit, integration, smoke, BVT, regression, automated UAT scenarios, deterministic A/B and multi-armed A/B/C feature flags with kill-switch fallback and SRM exposure parity, cross-channel assertions |
 | Specification-driven development | Strict YAML scenarios, explicit requirement IDs, observed requirement/technique coverage gates |
-| Systematic test design | Boundary value analysis, equivalence partitioning, state transitions, OA(9,4,3,2), pairwise decision tables |
+| Systematic test design | Boundary value analysis, equivalence partitioning, state transitions, OA(9,4,3,2), mixed-level Taguchi L18 OA(18,2¹×3⁷,2) with UI matrix, pairwise decision tables |
 | Exploration | Seeded ad hoc and exploratory checks, replayable data and documented human charters |
 | Web and mobile | Chromium, Firefox, WebKit, mobile Web, 6-breakpoint cross-device matrix, Android native; iOS user-app template |
 | Hybrid, network and CWV | Fast-fail HTTP precondition gates (`@hybrid`), browser Core Web Vitals & page-weight budgets (`@cwv`), same-origin network egress & degraded-mode asset auditing (`@network`), leaked-header/redirect/link hygiene (`@hygiene`) |
@@ -147,7 +147,7 @@ The diagrams represent a logical view, not a claim that every runner targets eve
 | API and service virtualization | OpenAPI 3.1 contract drift validator & schema-driven fuzzer, SSE real-time stream & `Last-Event-ID` replay, JSON Schema and Pact consumer/provider verification, live synthetic HS256 JWT/RBAC, mock services |
 | Security and privacy | Live JWT/RBAC 200/401/403 enforcement, CORS preflight checks, free-text PII/secret redactor (Luhn card/SSN/JWT/email/phone), repository secret scanning, passive OWASP ZAP, dependency audit/SBOM |
 | Performance and resilience | k6 mixed CRUD & healthcare load profiles (p95/p99), deterministic chaos/fault injection, browser DOM/memory-leak checks, retries, idempotency, restore/reconciliation |
-| Data and distributed systems | SQLite constraints/transactions/ETL/durable outbox leases, real containerized PostgreSQL (transactional outbox & rollback) and Kafka (duplicate suppression & poison-pill DLQ routing) |
+| Data and distributed systems | SQLite constraints/transactions/multi-stage SCD Type 2 warehouse ETL (cleansing, dedup, late-arriving backfill, monetary conservation)/durable outbox leases, real containerized PostgreSQL (transactional outbox & rollback) and Kafka (duplicate suppression & poison-pill DLQ routing) |
 | Healthcare payer & interoperability (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; FHIR resource graph & profile validation, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger |
 | SMART-inspired access & signed release (main) | Pinned RSA verification, exact patient/read/search isolation, explicit single-page response checks, Ed25519 multi-signer release artifact evidence verification; synthetic only |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |

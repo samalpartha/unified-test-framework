@@ -44,6 +44,29 @@
         }
       }
     },
+    "/api/flags": {
+      "get": {
+        "operationId": "evaluateFeatureFlags",
+        "responses": {
+          "200": {
+            "description": "Deterministic multi-armed feature flag evaluation",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FlagEvaluation" }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid session header",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin": {
       "get": {
         "operationId": "getAdmin",
@@ -220,6 +243,18 @@
           "experiment": { "type": "string", "minLength": 1 },
           "variant": { "enum": ["A", "B"] },
           "bucket": { "type": "integer", "minimum": 0, "maximum": 99 }
+        }
+      },
+      "FlagEvaluation": {
+        "type": "object",
+        "required": ["flag", "variant", "reason", "bucket", "killSwitchActive"],
+        "additionalProperties": false,
+        "properties": {
+          "flag": { "type": "string", "minLength": 1 },
+          "variant": { "enum": ["A", "B", "C"] },
+          "reason": { "enum": ["kill-switch", "override", "rollout"] },
+          "bucket": { "type": ["integer", "null"], "minimum": 0, "maximum": 99 },
+          "killSwitchActive": { "type": "boolean" }
         }
       },
       "Deleted": {

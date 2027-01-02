@@ -15,6 +15,50 @@ export function orthogonalL9<T>(factors: readonly (readonly T[])[]): T[][] {
   for(let a=0;a<3;a++) for(let b=0;b<3;b++) rows.push([factors[0][a],factors[1][b],factors[2][(a+b)%3],factors[3][(a+2*b)%3]]);
   return rows;
 }
+/** Verified Taguchi L18 index matrix: OA(18, 2^1 x 3^7, 2). */
+const L18_MATRIX: readonly (readonly number[])[] = [
+  [0,0,0,0,0,0,0,0],
+  [0,0,1,1,1,1,1,1],
+  [0,0,2,2,2,2,2,2],
+  [0,1,0,0,1,1,2,2],
+  [0,1,1,1,2,2,0,0],
+  [0,1,2,2,0,0,1,1],
+  [0,2,0,1,0,2,1,2],
+  [0,2,1,2,1,0,2,0],
+  [0,2,2,0,2,1,0,1],
+  [1,0,0,2,2,1,1,0],
+  [1,0,1,0,0,2,2,1],
+  [1,0,2,1,1,0,0,2],
+  [1,1,0,1,2,0,2,1],
+  [1,1,1,2,0,1,0,2],
+  [1,1,2,0,1,2,1,0],
+  [1,2,0,2,1,2,0,1],
+  [1,2,1,0,2,0,1,2],
+  [1,2,2,1,0,1,2,0],
+];
+/**
+ * Genuine mixed-level orthogonal array OA(18, 2^1 x 3^k, 2) for 1 <= k <= 7.
+ * Every (twoLevel, threeLevel) pair occurs exactly 3 times; every (threeLevel_i, threeLevel_j) pair occurs exactly 2 times.
+ */
+export function orthogonalL18<T>(
+  twoLevelFactor: readonly T[],
+  threeLevelFactors: readonly (readonly T[])[],
+): T[][] {
+  if (twoLevelFactor.length !== 2 || new Set(twoLevelFactor).size !== 2) {
+    throw new Error('L18 requires one distinct two-level factor');
+  }
+  if (
+    threeLevelFactors.length < 1 ||
+    threeLevelFactors.length > 7 ||
+    threeLevelFactors.some((f) => f.length !== 3 || new Set(f).size !== 3)
+  ) {
+    throw new Error('L18 requires 1 to 7 distinct three-level factors');
+  }
+  return L18_MATRIX.map((row) => [
+    twoLevelFactor[row[0]],
+    ...threeLevelFactors.map((factor, idx) => factor[row[idx + 1]]),
+  ]);
+}
 /** Deterministic greedy pairwise coverage for finite discrete factors, capped to avoid explosion. */
 export function pairwise<T>(factors: readonly (readonly T[])[]): T[][] {
   if(factors.length<2 || factors.some(f=>!f.length || new Set(f).size!==f.length)) throw new Error('invalid factors');
