@@ -5,6 +5,7 @@ import { loadSpecs } from '../src/sdd/spec.ts';
 import { loadAllRoleManifests } from '../src/data/roles.ts';
 import { loadOpenApiSpec } from '../src/api/openapi-validator.ts';
 import { loadQuarantineManifest, validateQuarantineManifest } from '../src/quality/flake-tracker.ts';
+import { loadAiGoldenDataset } from '../src/quality/ai-eval.ts';
 import { scanRepository } from './secret-scan.mjs';
 
 const JSON_DIRS = ['specs', 'contracts'];
@@ -74,7 +75,15 @@ async function main() {
     errors.push(`Quarantine manifest validation failed: ${String(err)}`);
   }
 
-  // 6. Repository secret-leak scan.
+  // 6. AI eval golden dataset validation.
+  let aiGoldenCases = 0;
+  try {
+    aiGoldenCases = loadAiGoldenDataset().length;
+  } catch (err) {
+    errors.push(`AI eval dataset validation failed: ${String(err)}`);
+  }
+
+  // 7. Repository secret-leak scan.
   const secrets = scanRepository(process.cwd());
   if (!secrets.gate) {
     for (const f of secrets.findings) {
@@ -89,6 +98,7 @@ async function main() {
     validatedRoleManifests: roleCount,
     validatedOpenApiPaths: openApiPaths,
     activeQuarantines,
+    validatedAiGoldenCases: aiGoldenCases,
     secretScanFiles: secrets.scannedFiles,
     errors,
   };

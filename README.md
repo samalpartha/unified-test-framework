@@ -142,16 +142,16 @@ The diagrams represent a logical view, not a claim that every runner targets eve
 | Exploration | Seeded ad hoc and exploratory checks, replayable data and documented human charters |
 | Web and mobile | Chromium, Firefox, WebKit, mobile Web, 6-breakpoint cross-device matrix, Android native; iOS user-app template |
 | Hybrid, network and CWV | Fast-fail HTTP precondition gates (`@hybrid`), browser Core Web Vitals & page-weight budgets (`@cwv`), same-origin network egress & degraded-mode asset auditing (`@network`), leaked-header/redirect/link hygiene (`@hygiene`) |
-| Accessibility and visual | axe-core, keyboard/focus oracles, Android UI-tree signals, pixel-level PNG visual diff & change sentinel, Unicode/localization/responsive checks |
-| API and service virtualization | OpenAPI 3.1 contract drift validator, JSON Schema and Pact consumer/provider verification, deterministic synthetic test data, declarative role manifests & adversarial presets, mock services |
-| Security and privacy | Authorization-negative checks, isolation, security & forbidden-header hygiene, repository secret scanning, passive OWASP ZAP, dependency audit/SBOM, structured-field redaction |
-| Performance and resilience | k6 smoke/load/spike/stress/soak, deterministic chaos/fault injection (latency, 503 bursts, offline drop), retries, idempotency, restore/reconciliation |
-| Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL and Kafka, duplicate/stale/out-of-order event checks |
+| Accessibility and visual | axe-core (WCAG 2.1 + 2.2 AA, dark mode, forced-colors, reduced-motion, 200% zoom reflow, aria-live), keyboard/focus oracles, Android UI-tree signals, pixel-level PNG visual diff & highlighted diff PNG artifact |
+| API and service virtualization | OpenAPI 3.1 contract drift validator & schema-driven fuzzer, SSE real-time stream & `Last-Event-ID` replay, JSON Schema and Pact consumer/provider verification, live synthetic HS256 JWT/RBAC, mock services |
+| Security and privacy | Live JWT/RBAC 200/401/403 enforcement, CORS preflight checks, free-text PII/secret redactor (Luhn card/SSN/JWT/email/phone), repository secret scanning, passive OWASP ZAP, dependency audit/SBOM |
+| Performance and resilience | k6 mixed CRUD & healthcare load profiles (p95/p99), deterministic chaos/fault injection, browser DOM/memory-leak checks, retries, idempotency, restore/reconciliation |
+| Data and distributed systems | SQLite constraints/transactions/ETL, real containerized PostgreSQL (transactional outbox & rollback) and Kafka (duplicate suppression & poison-pill DLQ routing) |
 | Healthcare payer reference suite (main) | Fictional eligibility, enrollment, network, prior authorization, claims, appeals, pharmacy; scoped FHIR and X12 checks |
 | Healthcare interoperability extension (PR #5, validated) | FHIR resource graph, X12 transaction correlation, HL7 v2 acknowledgments, cross-format reconciliation, COB ledger, durable exchange replay and access-policy fixtures |
 | Code and automation coverage | V8/c8 code coverage, per-file thresholds, Stryker mutation, observed requirement and technique coverage |
-| Quality intelligence | Unified Quality Scorecard, flake tracker & time-boxed quarantine policy, advisory risk/change-impact selection, synthetic selection benchmark, fail-closed `LocatorAdvisor` diagnostics, vendor-neutral AI PR context, failure taxonomy, correlated traces, offline AI-output checks |
-| Delivery and evidence | Unified `utf` CLI (`doctor`, `scorecard`, `tags`, `flakes`, `scaffold`), GitHub Actions (PR + nightly cron, hardened `persist-credentials: false`), reusable workflow, reference Jenkinsfile & HyperExecute config, local Docker/Compose runners & Allure viewer, tarball installation smoke check, JUnit XML, Allure and raw artifacts |
+| Quality intelligence | Unified Quality Scorecard, flake tracker & time-boxed quarantine policy, git-diff advisory change-impact mapper, AI/Agentic golden eval harness (citations, tool contracts, prompt-injection & PII safety), fail-closed `LocatorAdvisor`, OpenTelemetry OTLP/JSON trace exporter |
+| Delivery and evidence | Unified `utf` CLI (`doctor`, `scorecard`, `tags`, `flakes`, `otlp`, `impact`, `scaffold`), GitHub Actions (PR + nightly cron, hardened `persist-credentials: false`), reusable workflow, reference Jenkinsfile & HyperExecute config, local Docker/Compose runners & Allure viewer, JUnit XML, OTLP spans, Allure and raw artifacts |
 
 ## Validation evidence
 
@@ -273,10 +273,17 @@ Public tests are explicitly opted in, single worker, and do not run load or secu
 | `npm run test:responsive` | 6-breakpoint cross-device overflow and control-visibility matrix |
 | `npm run test:intelligence` | Fail-closed `LocatorAdvisor` 4-strategy diagnostics and CI enforcement |
 | `npm run test:openapi` | OpenAPI 3.1 live response & schema-drift validation against `contracts/task-lab.openapi.json` |
+| `npm run test:fuzz` | OpenAPI schema-driven fuzzing, prototype-pollution & CORS preflight checks |
+| `npm run test:realtime` | SSE real-time stream ordering, session isolation, and `Last-Event-ID` reconnect replay |
+| `npm run test:a11y:extended` | WCAG 2.2 AA, dark mode, forced-colors, reduced motion, 200% zoom reflow & `aria-live` checks |
+| `npm run test:memory` | Browser DOM-node & JS heap leak detection across repeated UI mutation cycles |
 | `npm run test:chaos` | Deterministic fault injection: transient HTTP 503 bursts, latency spikes, and offline recovery |
+| `npm run test:framework:coverage` | Per-file `c8` coverage gate across 14 core framework modules |
 | `npm run quality:scorecard` | Unified Quality Scorecard aggregating all observed gates (`PASS` / `INCOMPLETE` / `BLOCKED`) |
 | `npm run quality:flakes` | Flake rate, p95 duration leaderboard, and fail-closed time-boxed quarantine audit |
-| `npm run utf -- doctor` | Unified developer CLI (`doctor`, `scorecard`, `tags`, `flakes`, `scaffold <slug>`) |
+| `npm run quality:otlp` | Exports `artifacts/execution.json` as OpenTelemetry OTLP/JSON spans (`artifacts/otlp-traces.json`) |
+| `npm run quality:impact` | Advisory git-diff change-impact mapper to targeted Playwright tags/projects |
+| `npm run utf -- doctor` | Unified developer CLI (`doctor`, `scorecard`, `tags`, `flakes`, `otlp`, `impact`, `scaffold`) |
 | `npm run lint` / `test:secrets` | Strict JSON/SDD/role/OpenAPI/quarantine validation and deterministic repository secret scan |
 | `npm run test:exploratory` / `test:adhoc` | Reproducible seeded API and UI exploration |
 | `npm run test:mutation` | Stryker domain mutation gate, threshold 80% |

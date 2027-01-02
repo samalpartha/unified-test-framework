@@ -6,6 +6,9 @@ import { loadSpecs } from '../src/sdd/spec.ts';
 import { loadAllRoleManifests } from '../src/data/roles.ts';
 import { loadOpenApiSpec } from '../src/api/openapi-validator.ts';
 import { analyzeFlakeHistory, loadQuarantineManifest, validateQuarantineManifest } from '../src/quality/flake-tracker.ts';
+import { loadAiGoldenDataset } from '../src/quality/ai-eval.ts';
+import { mapChangedFilesToImpactPlan } from '../src/quality/impact-mapper.ts';
+import { buildOtlpTracePayload } from '../src/observability/otlp-exporter.ts';
 import { formatScorecardMarkdown, generateScorecardFromDisk } from './quality-scorecard.mjs';
 
 function probeBinary(cmd, args = ['--version']) {
@@ -57,6 +60,13 @@ function runDoctor() {
     checks.push({ check: 'Quarantine policy', ok: q.valid, detail: `${q.active.length} active · ${q.expired.length} expired` });
   } catch (err) {
     checks.push({ check: 'Quarantine policy', ok: false, detail: String(err) });
+  }
+
+  try {
+    const ai = loadAiGoldenDataset();
+    checks.push({ check: 'AI eval golden dataset', ok: true, detail: `${ai.length} golden cases` });
+  } catch (err) {
+    checks.push({ check: 'AI eval golden dataset', ok: false, detail: String(err) });
   }
 
   console.log('\nUnified Test Framework — Environment & Spec Doctor\n');
@@ -148,8 +158,36 @@ test(
   }
 }
 
+function runOtlp() {
+  const execPath = resolve('artifacts/execution.json');
+  if (!existsSync(execPath)) {
+    console.error('No artifacts/execution.json found. Run `npm test` first.');
+    process.exitCode = 1;
+    return;
+  }
+  const execution = JSON.parse(readFileSync(execPath, 'utf8'));
+  const payload = buildOtlpTracePayload(execution);
+  mkdirSync('artifacts', { recursive: true });
+  writeFileSync('artifacts/otlp-traces.json', JSON.stringify(payload, null, 2));
+  const spanCount = payload.resourceSpans[0].scopeSpans[0].spans.length;
+  console.log(`Exported ${spanCount} OTLP/JSON spans to artifacts/otlp-traces.json`);
+}
+
+function runImpact(extraArgs) {
+  let files = extraArgs.filter((a) => !a.startsWith('--'));
+  if (!files.length) {
+    const diff = spawnSync('git', ['diff', '--name-only', 'HEAD~1...HEAD'], { encoding: 'utf8', shell: false });
+    if (diff.status === 0 && diff.stdout.trim()) {
+      files = diff.stdout.trim().split(/\r?\n/);
+    }
+  }
+  const plan = mapChangedFilesToImpactPlan(files);
+  console.log(JSON.stringify(plan, null, 2));
+}
+
 async function main() {
-  const [command = 'help', arg, flag] = process.argv.slice(2);
+  const [command = 'help', ...rest] = process.argv.slice(2);
+  const [arg, flag] = rest;
   switch (command) {
     case 'doctor':
       runDoctor();
@@ -163,6 +201,12 @@ async function main() {
     case 'flakes':
       runFlakes();
       break;
+    case 'otlp':
+      runOtlp();
+      break;
+    case 'impact':
+      runImpact(rest);
+      break;
     case 'scaffold':
       runScaffold(arg, flag === '--write');
       break;
@@ -171,10 +215,12 @@ async function main() {
         'Unified Test Framework CLI (npm run utf -- <command>)',
         '',
         'Commands:',
-        '  doctor                     Check local runtimes, specs, roles, OpenAPI, and quarantine',
+        '  doctor                     Check local runtimes, specs, roles, OpenAPI, AI evals, and quarantine',
         '  scorecard                  Print the Unified Quality Scorecard from observed artifacts',
         '  tags                       List coverage-plan tag minimums and spec mentions',
         '  flakes                     Analyze flake rate, p95 durations, and quarantine policy',
+        '  otlp                       Export artifacts/execution.json as OpenTelemetry OTLP/JSON spans',
+        '  impact [files...]          Compute advisory Playwright change-impact plan from git diff or paths',
         '  scaffold <slug> [--write]  Preview or create a starter hybrid Playwright spec',
       ].join('\n'));
       break;

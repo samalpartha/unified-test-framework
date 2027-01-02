@@ -8,7 +8,23 @@ import { createHealthcareMock } from './healthcare.mjs';
 import { verifySyntheticToken } from './auth.mjs';
 const port = Number(process.env.DEMO_PORT || 4173);
 const sessions = new Map();
+const sessionEvents = new Map();
+const sseSubscribers = new Map();
 const mock=createHealthcareMock();
+
+function emitSessionEvent(sid, eventName, payload) {
+  if (!sessionEvents.has(sid)) sessionEvents.set(sid, []);
+  const log = sessionEvents.get(sid);
+  const id = log.length + 1;
+  const record = { id, event: eventName, data: payload };
+  log.push(record);
+  if (log.length > 100) log.shift();
+  const subs = sseSubscribers.get(sid);
+  if (subs) {
+    const frame = `id: ${id}\nevent: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+    for (const res of subs) res.write(frame);
+  }
+}
 const security = { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store',
@@ -52,7 +68,7 @@ const server = http.createServer(async (req,res) => {
       return json(res, 200, { status: 'ok', role: verified.claims.role, activeSessions: sessions.size });
     }
     if (req.method === 'OPTIONS') return json(res, 405, { error: 'Method not allowed' });
-    if (path !== '/api/experiment' && !path.startsWith('/api/todos') && !path.startsWith('/api/mock/v1/')) return json(res,404,{error:'Not found'});
+    if (path !== '/api/experiment' && path !== '/api/events' && !path.startsWith('/api/todos') && !path.startsWith('/api/mock/v1/')) return json(res,404,{error:'Not found'});
     const authHeader = req.headers.authorization;
     if (typeof authHeader === 'string' && authHeader.length > 0) {
       if (!authHeader.startsWith('Bearer ')) return json(res, 401, { error: 'Invalid or expired token' });
@@ -73,6 +89,26 @@ const server = http.createServer(async (req,res) => {
       return json(res,result.status,result.body);
     }
     if (path === '/api/experiment') return req.method === 'GET' ? json(res,200,assignVariant(sid)) : json(res,405,{error:'Method not allowed'});
+    if (path === '/api/events') {
+      if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' });
+      res.writeHead(200, { ...security, 'Content-Type': 'text/event-stream; charset=utf-8', Connection: 'keep-alive' });
+      const lastId = Number(req.headers['last-event-id'] || url.searchParams.get('lastEventId') || 0);
+      res.write(`id: 0\nevent: connected\ndata: ${JSON.stringify({ session: sid })}\n\n`);
+      const history = sessionEvents.get(sid) ?? [];
+      for (const ev of history) {
+        if (ev.id > lastId) res.write(`id: ${ev.id}\nevent: ${ev.event}\ndata: ${JSON.stringify(ev.data)}\n\n`);
+      }
+      if (!sseSubscribers.has(sid)) sseSubscribers.set(sid, new Set());
+      sseSubscribers.get(sid).add(res);
+      req.on('close', () => {
+        const subs = sseSubscribers.get(sid);
+        if (subs) {
+          subs.delete(res);
+          if (!subs.size) sseSubscribers.delete(sid);
+        }
+      });
+      return;
+    }
     if (!sessions.has(sid)) sessions.set(sid,new Map());
     const store = sessions.get(sid);
     if (path === '/api/todos' && req.method === 'GET') return json(res,200,[...store.values()]);
@@ -80,6 +116,7 @@ const server = http.createServer(async (req,res) => {
       const body = await readJson(req); const title = normalizeTitle(body?.title);
       if (title === null || Object.keys(body ?? {}).some(k=>k !== 'title')) return json(res,400,{error:'Title must contain 1-80 characters; no extra fields'});
       const item = {id:randomUUID(),title,status:'active'}; store.set(item.id,item);
+      emitSessionEvent(sid, 'task.created', item);
       return json(res,201,item);
     }
     const match = /^\/api\/todos\/([a-zA-Z0-9-]+)$/.exec(path);
@@ -89,10 +126,14 @@ const server = http.createServer(async (req,res) => {
       const body = await readJson(req);
       const next = transition(item.status,body?.action);
       if (!next || next === 'deleted' || Object.keys(body ?? {}).some(k=>k !== 'action')) return json(res,409,{error:'Invalid transition'});
-      item.status = next; return json(res,200,item);
+      item.status = next;
+      emitSessionEvent(sid, 'task.updated', item);
+      return json(res,200,item);
     }
     if (req.method === 'DELETE') {
-      store.delete(item.id); return json(res,200,{status:'deleted'});
+      store.delete(item.id);
+      emitSessionEvent(sid, 'task.deleted', { id: item.id });
+      return json(res,200,{status:'deleted'});
     }
     return json(res,405,{error:'Method not allowed'});
   } catch (err) { if (!res.headersSent) json(res,err.status || 500,{error:err.status ? err.message : 'Unexpected server error'}); else res.end(); }
